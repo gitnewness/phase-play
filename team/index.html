@@ -86,7 +86,11 @@
       .cmp td.up, .key .up { color: #17803d; font-weight: 800; }
       .cmp td.down, .key .down { color: #b42318; font-weight: 800; }
       .cmp td.eq { color: var(--ink-faint); }
-      .film { display: block; margin-top: 14px; padding: 13px 16px; border-radius: 10px; background: var(--ink); color: #fff; text-align: center; text-decoration: none; font-weight: 700; font-size: 17px; }
+      .films { display: grid; gap: 8px; margin-top: 14px; }
+      .film { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; text-align: center; min-height: 54px; padding: 12px 16px; border-radius: 10px; background: var(--orange); color: #fff; text-decoration: none; font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 21px; box-shadow: 0 2px 0 var(--orange-deep); }
+      .film:active { transform: translateY(1px); box-shadow: none; }
+      .film i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--orange); font-size: 13px; padding-left: 2px; box-sizing: border-box; }
+      .film small { font-family: "Barlow", sans-serif; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 15px; opacity: .9; }
       footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
       footer a { color: var(--ink); }
     </style>
@@ -156,6 +160,18 @@
                 el('div', { class: 'grade' }, [el('b', { text: LEVELS[li][1] }), el('span', { text: 'Level' })])
               ])
             ]);
+            // Game film: big buttons near the top of the card, one per game with film.
+            // Sources: stats.games[].film (multi-game days), stats.films [{label, note, url}] (one game filmed in parts), else film_url.
+            function isFilm(u) { return typeof u === 'string' && /^https:\/\/((www\.)?(youtube\.com|youtu\.be)|you\.pixellot\.link)\//.test(u); }
+            function filmBtn(url, label, sub) {
+              return el('a', { class: 'film', href: url, target: '_blank', rel: 'noopener noreferrer' }, [el('i', { 'aria-hidden': 'true', text: '\u25B6' }), label, sub ? el('small', { text: sub }) : null]);
+            }
+            var filmGames = (Array.isArray(s.games) ? s.games : []).filter(function (x) { return x && isFilm(x.film); });
+            var filmParts = (Array.isArray(s.films) ? s.films : []).filter(function (x) { return x && isFilm(x.url); });
+            var filmBtns = filmGames.length ? filmGames.map(function (x) { return filmBtn(x.film, 'Watch ' + (x.label || 'game') + ' film', x.vs ? 'vs ' + x.vs : ''); })
+              : filmParts.length ? filmParts.map(function (x) { return filmBtn(x.url, 'Watch ' + (x.label || 'film'), x.note || ''); })
+              : isFilm(r.film_url) ? [filmBtn(r.film_url, 'Watch game film')] : [];
+            if (filmBtns.length) card.appendChild(el('div', { class: 'films' }, filmBtns));
             // Level pills, Getting Started → Locked In: where the player is now and the next level up.
             card.appendChild(el('ol', { class: 'ladder', 'aria-label': 'Levels' }, LEVELS.slice().reverse().map(function (L, j) {
               var idx = LEVELS.length - 1 - j, cls = idx === li ? 'now' : idx === li - 1 ? 'next' : idx > li ? 'done' : '';
@@ -201,7 +217,6 @@
               stat('Turnovers', num(s.to), '', toVp)
             ]));
             card.appendChild(el('div', { class: 'key' }, [el('span', {}, [el('em', { text: '+5 VP' }), 'Value Points that stat earned'])]));
-            function isFilm(u) { return typeof u === 'string' && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(u); }
             if (games.length) {
               card.appendChild(el('p', { class: 'gbg-h', text: 'Game by game' }));
               games.forEach(function (x) {
@@ -237,9 +252,6 @@
               card.appendChild(el('p', { class: 'gbg-h', text: A.label + ' \u2192 ' + B.label }));
               card.appendChild(el('table', { class: 'cmp' }, [el('thead', {}, [el('tr', {}, [el('th', {}), el('th', { text: A.label }), el('th', { text: B.label }), el('th', { text: 'Change' })])]), tb]));
               card.appendChild(el('div', { class: 'key' }, [el('span', { class: 'up', text: '\u25B2 better' }), el('span', { class: 'down', text: '\u25BC dropped off' }), el('span', { text: 'Fewer turnovers counts as better' })]));
-            }
-            if (typeof r.film_url === 'string' && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(r.film_url)) {
-              card.appendChild(el('a', { class: 'film', href: r.film_url, target: '_blank', rel: 'noopener noreferrer', text: '\u25B6 Watch game film' }));
             }
             app.appendChild(card);
           });

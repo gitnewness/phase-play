@@ -65,6 +65,27 @@
       .note span { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #ffb27a; }
       .stat em { display: block; margin-top: 3px; font-style: normal; font-size: 12px; font-weight: 800; color: var(--orange-deep); }
       .stat em.minus { color: var(--ink-faint); }
+      .card .gbg-h { margin: 18px 0 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-faint); }
+      .gm { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .gm-t { display: flex; align-items: baseline; gap: 8px; padding: 9px 12px; background: #fafafa; }
+      .gm-t + * { border-top: 1px solid var(--line); }
+      .gm-t b { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 20px; line-height: 1; }
+      .gm-t span { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+      .gm-t strong { margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 20px; color: var(--orange-deep); white-space: nowrap; }
+      .gm-s { display: grid; grid-template-columns: repeat(6, 1fr); }
+      .gm-s div { padding: 7px 2px; text-align: center; box-shadow: 0 0 0 .5px var(--line); }
+      .gm-s b { display: block; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05; }
+      .gm-s span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--ink-faint); }
+      .card .gm-r { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 9px 12px; font-size: 15px; color: var(--ink-soft); }
+      .gm-r b { color: var(--ink); }
+      .gm a { display: block; padding: 9px 12px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 700; font-size: 15px; text-decoration: none; text-align: center; }
+      .cmp { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 15px; }
+      .cmp th, .cmp td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+      .cmp thead th { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); }
+      .cmp tbody th { text-align: left; font-weight: 700; }
+      .cmp td.up, .key .up { color: #17803d; font-weight: 800; }
+      .cmp td.down, .key .down { color: #b42318; font-weight: 800; }
+      .cmp td.eq { color: var(--ink-faint); }
       .film { display: block; margin-top: 14px; padding: 13px 16px; border-radius: 10px; background: var(--ink); color: #fff; text-align: center; text-decoration: none; font-weight: 700; font-size: 17px; }
       footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
       footer a { color: var(--ink); }
@@ -140,7 +161,9 @@
               var idx = LEVELS.length - 1 - j, cls = idx === li ? 'now' : idx === li - 1 ? 'next' : idx > li ? 'done' : '';
               return el('li', cls ? { class: cls } : {}, [L[1], cls === 'now' ? el('small', { text: 'You' }) : cls === 'next' ? el('small', { text: 'Next' }) : null]);
             })));
-            if (isTop) card.appendChild(el('p', { class: 'focus', text: 'Top Value Points in this game' }));
+            // Multi-game days (7th/8th Boys round robin): the card shows totals for the day; stats.games breaks down each game.
+            var games = Array.isArray(s.games) ? s.games.filter(function (x) { return x && typeof x === 'object'; }) : [];
+            if (isTop) card.appendChild(el('p', { class: 'focus', text: games.length > 1 ? 'Top Value Points in the round robin' : 'Top Value Points in this game' }));
             else if (li > 0 && top > 0) card.appendChild(el('p', { class: 'focus', text: focusLine(vp, top, li) }));
             // VP rank on the team and overall in the game; each box shows only for a top-5 place.
             // Coach's note: one line from Coach Michael, saved as stats.coach_note. Shown only when set.
@@ -162,6 +185,7 @@
             Object.keys(W).forEach(function (k) { plus += num(s[k]) * W[k]; });
             var toVp = num(s.to) ? Math.min(0, vp - plus) : 0; // turnover cost = whatever the game's tier took off
             function v(k) { return num(s[k]) * W[k]; }
+            if (games.length > 1) card.appendChild(el('p', { class: 'gbg-h', text: games.length === 2 ? 'Both games combined' : 'All ' + games.length + ' games combined' }));
             card.appendChild(el('div', { class: 'stats' }, [
               stat('Points', num(s.pts), '', v('pts')),
               stat('FG', fgm + '/' + fga, pct(fgm, fga)),
@@ -177,6 +201,43 @@
               stat('Turnovers', num(s.to), '', toVp)
             ]));
             card.appendChild(el('div', { class: 'key' }, [el('span', {}, [el('em', { text: '+5 VP' }), 'Value Points that stat earned'])]));
+            function isFilm(u) { return typeof u === 'string' && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(u); }
+            if (games.length) {
+              card.appendChild(el('p', { class: 'gbg-h', text: 'Game by game' }));
+              games.forEach(function (x) {
+                var f = num(x.fgm) + '/' + num(x.fga);
+                card.appendChild(el('div', { class: 'gm' }, [
+                  el('div', { class: 'gm-t' }, [el('b', { text: String(x.label || 'Game') }), x.vs ? el('span', { text: 'vs ' + x.vs }) : null,
+                    el('strong', { text: (Math.round(num(x.vp) * 10) / 10) + ' VP' })]),
+                  x.result || !('reb' in x) ? el('p', { class: 'gm-r' }, [x.result ? el('span', { text: String(x.result) }) : null, 'reb' in x ? null : el('b', { text: num(x.pts) + (num(x.pts) === 1 ? ' point' : ' points') })]) : null,
+                  'reb' in x ? el('div', { class: 'gm-s' }, [['Pts', num(x.pts)], ['FG', f], ['3PT', num(x.tpm) + '/' + num(x.tpa)], ['FT', num(x.ftm) + '/' + num(x.fta)], ['Reb', num(x.reb)],
+                    ['Ast', num(x.ast)], ['Stl', num(x.stl)], ['Blk', num(x.blk)], ['Defl', num(x.defl)], ['Hustle', num(x.hustle)]].concat(num(x.chg) ? [['Chg', num(x.chg)]] : []).concat([['TO', num(x.to)]])
+                    .map(function (c) { return el('div', {}, [el('b', { text: String(c[1]) }), el('span', { text: c[0] })]); })) : null,
+                  isFilm(x.film) ? el('a', { href: x.film, target: '_blank', rel: 'noopener noreferrer', text: '\u25B6 Watch ' + (x.label || 'game') + ' film' }) : null
+                ]));
+              });
+            }
+            // Game-to-game change (first game → second game), so a family can see what went up and what dropped.
+            var full = games.filter(function (x) { return 'reb' in x; });
+            if (full.length === 2) {
+              var A = full[0], B = full[1];
+              function fgp(x) { return num(x.fga) ? num(x.fgm) / num(x.fga) : null; }
+              var rows = [['Value Points', 'vp'], ['Points', 'pts'], ['FG%', fgp], ['Rebounds', 'reb'], ['Assists', 'ast'], ['Steals', 'stl'], ['Blocks', 'blk'],
+                ['Charges', 'chg'], ['Deflections', 'defl'], ['Hustle', 'hustle'], ['Turnovers', 'to', true]];
+              var tb = el('tbody', {}, rows.map(function (rw) {
+                var get = typeof rw[1] === 'function' ? rw[1] : function (x) { return num(x[rw[1]]); };
+                var a = get(A), b2 = get(B), isPct = rw[0] === 'FG%';
+                if (rw[1] === 'chg' && !a && !b2) return null;
+                function show(v) { return v === null ? '\u2013' : isPct ? Math.round(v * 100) + '%' : String(Math.round(v * 10) / 10); }
+                var d = a === null || b2 === null ? 0 : b2 - a, better = rw[2] ? d < 0 : d > 0;
+                var dTxt = !d ? 'Same' : (d > 0 ? '\u25B2 +' : '\u25BC \u2212') + (isPct ? Math.round(Math.abs(d) * 100) + '%' : Math.round(Math.abs(d) * 10) / 10);
+                return el('tr', {}, [el('th', { text: rw[0] }), el('td', { text: show(a) }), el('td', { text: show(b2) }),
+                  el('td', { class: !d ? 'eq' : better ? 'up' : 'down', text: dTxt })]);
+              }).filter(Boolean));
+              card.appendChild(el('p', { class: 'gbg-h', text: A.label + ' \u2192 ' + B.label }));
+              card.appendChild(el('table', { class: 'cmp' }, [el('thead', {}, [el('tr', {}, [el('th', {}), el('th', { text: A.label }), el('th', { text: B.label }), el('th', { text: 'Change' })])]), tb]));
+              card.appendChild(el('div', { class: 'key' }, [el('span', { class: 'up', text: '\u25B2 better' }), el('span', { class: 'down', text: '\u25BC dropped off' }), el('span', { text: 'Fewer turnovers counts as better' })]));
+            }
             if (typeof r.film_url === 'string' && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(r.film_url)) {
               card.appendChild(el('a', { class: 'film', href: r.film_url, target: '_blank', rel: 'noopener noreferrer', text: '\u25B6 Watch game film' }));
             }

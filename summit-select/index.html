@@ -153,7 +153,13 @@
           var list = (b.schedule || []).filter(function (s) { return Date.parse(s.ends_at || s.starts_at) >= now - 2 * 864e5; });
           if (!list.length) return section('schedule', 'Schedule', '', [el('p', { class: 'empty', text: 'The team schedule will show here once Coach Michael adds it.' })]);
           return section('schedule', 'Schedule', 'Pacific time', [el('ul', { class: 'sched' }, list.map(function (s) {
-            var t = day(s.starts_at, { hour: 'numeric', minute: '2-digit' }) + (s.ends_at ? ' – ' + day(s.ends_at, { hour: 'numeric', minute: '2-digit' }) : '');
+            // Multi-day events (tournaments, CBL weekends) show a date range; a start at midnight means the time isn't set yet.
+            var md = { weekday: 'short', month: 'short', day: 'numeric' };
+            var multi = s.ends_at && day(s.starts_at, md) !== day(s.ends_at, md);
+            var untimed = day(s.starts_at, { hour: 'numeric', minute: '2-digit', hour12: false }).replace(/^24/, '00') === '00:00';
+            var t = multi ? day(s.starts_at, md) + ' – ' + day(s.ends_at, md) + (untimed ? ' · times TBA' : '')
+              : untimed ? 'Time TBA'
+              : day(s.starts_at, { hour: 'numeric', minute: '2-digit' }) + (s.ends_at ? ' – ' + day(s.ends_at, { hour: 'numeric', minute: '2-digit' }) : '');
             var past = Date.parse(s.ends_at || s.starts_at) < now;
             return el('li', { class: past ? 'past' : '' }, [
               el('div', { class: 'd' }, [el('small', { text: day(s.starts_at, { weekday: 'short' }) }), el('b', { text: day(s.starts_at, { day: 'numeric' }) }), el('small', { text: day(s.starts_at, { month: 'short' }) })]),

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light" />
+    <title>Summit Select Coach - Phase Play</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --ink: #161616; --ink-soft: #404040; --ink-faint: #6f6f6f; --line: #e3e3e3; --orange: #e85d04; --orange-deep: #c24e02; --orange-soft: #fbe3cf; --panel: #fafafa;
+        --green: #1a7f37; --green-soft: #dcf2e3; --red: #b42318; --red-soft: #fde4e1; --blue: #1d4f91; --blue-soft: #e3edf9; --amber: #9a6700; --amber-soft: #fbefc8; }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { margin: 0; background: #fff; color: var(--ink); font-family: "Barlow", system-ui, sans-serif; font-size: 16px; line-height: 1.45; }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 80px; }
+      header { padding: 20px 0 6px; border-bottom: 4px solid var(--orange); }
+      .kicker { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--orange-deep); margin: 0; }
+      h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 40px; line-height: .95; margin: 4px 0 8px; }
+      h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 26px; margin: 22px 0 8px; }
+      h3 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 19px; margin: 0; }
+      .tabs { position: sticky; top: 0; z-index: 5; background: #fff; display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; border-bottom: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+      .tabs button { flex: none; background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+      .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+      button, input, select, textarea { font: inherit; }
+      button { border: 0; border-radius: 999px; background: var(--orange); color: #fff; padding: 9px 15px; font-weight: 700; cursor: pointer; }
+      button.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); padding: 6px 12px; font-size: 14.5px; }
+      button.danger { background: #fff; color: var(--red); border: 1.5px solid var(--red-soft); padding: 6px 12px; font-size: 14.5px; }
+      button:disabled { opacity: .5; }
+      input, select, textarea { border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; background: #fff; color: var(--ink); font-size: 16px; }
+      textarea { min-height: 80px; resize: vertical; }
+      label { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); margin: 10px 0 3px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+      .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px; background: #fff; }
+      .card.soft { background: var(--panel); }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .muted { color: var(--ink-faint); font-size: 14.5px; }
+      .err { color: var(--red); font-weight: 600; }
+      .ok { color: var(--green); font-weight: 600; }
+      .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 13px; font-weight: 700; }
+      .pill.active { background: var(--green-soft); color: var(--green); } .pill.pending { background: var(--amber-soft); color: var(--amber); }
+      .pill.injured { background: var(--red-soft); color: var(--red); } .pill.inactive { background: #ececec; color: var(--ink-soft); }
+      .seg { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+      .seg button { padding: 5px 10px; font-size: 14px; background: #fff; color: var(--ink-soft); border: 1.5px solid var(--line); }
+      .seg button.on.present { background: var(--green); border-color: var(--green); color: #fff; }
+      .seg button.on.late { background: var(--amber); border-color: var(--amber); color: #fff; }
+      .seg button.on.excused { background: var(--blue); border-color: var(--blue); color: #fff; }
+      .seg button.on.absent { background: var(--red); border-color: var(--red); color: #fff; }
+      .seg button.on.injured { background: #6f6f6f; border-color: #6f6f6f; color: #fff; }
+      .jn { display: inline-block; min-width: 30px; text-align: center; font-family: "Barlow Condensed", sans-serif; font-weight: 800; color: #fff; background: var(--orange); border-radius: 6px; padding: 0 5px; margin-right: 6px; }
+      .ev { display: grid; grid-template-columns: 58px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+      .ev:first-child { border-top: 0; }
+      .ev .d { text-align: center; line-height: 1.05; } .ev .d b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 26px; } .ev .d small { color: var(--ink-faint); font-size: 12.5px; text-transform: uppercase; }
+      .ev.past { opacity: .55; }
+      .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .nums label { margin: 6px 0 2px; font-size: 12.5px; text-transform: uppercase; }
+      .nums input { padding: 7px 6px; text-align: center; }
+      .sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+      .sum span { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
+      .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: center; justify-content: center; z-index: 6; }
+      .bar[hidden] { display: none; }
+      a { color: var(--orange-deep); }
+      .contact a { display: inline-block; margin-right: 10px; }
+      #login input { width: 220px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <p class="kicker">Phase Play · Coach only</p>
+        <h1>Summit Select</h1>
+      </header>
+      <form id="login" style="margin-top:16px"><input type="password" id="code" placeholder="Coach code" autocomplete="current-password" /> <button>Open</button> <p class="err" id="err"></p></form>
+      <div id="app" hidden></div>
+    </main>
+    <div class="bar" id="bar" hidden><span id="barMsg" class="muted"></span><button id="barBtn">Save</button></div>
+    <script>
+      (function () {
+        var API = 'https://yubopkxclvupxbeouhiu.supabase.co/functions/v1/summit-coach';
+        var TZ = 'America/Los_Angeles';
+        var app = document.getElementById('app'), errEl = document.getElementById('err');
+        var bar = document.getElementById('bar'), barMsg = document.getElementById('barMsg'), barBtn = document.getElementById('barBtn');
+        var CODE = '', D = null, TAB = 'attendance', STATE = {};
+        try { TAB = sessionStorage.getItem('ss-coach-tab') || TAB; } catch (e) {}
+
+        function el(tag, a, kids) {
+          var e = document.createElement(tag);
+          Object.keys(a || {}).forEach(function (k) {
+            var v = a[k]; if (v === null || v === undefined || v === false) return;
+            if (k === 'text') e.textContent = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+            else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v);
+          });
+          (kids || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+          return e;
+        }
+        function call(body) {
+          body.code = CODE;
+          return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || j.error || 'failed'); return j; }); });
+        }
+        function slug(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+        function fmt(iso, o) { return new Date(iso).toLocaleString('en-US', Object.assign({ timeZone: TZ }, o)); }
+        // Pacific parts of an ISO time: {date:'2026-12-01', time:'19:30'}
+        function parts(iso) {
+          var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+            .formatToParts(new Date(iso)).forEach(function (x) { p[x.type] = x.value; });
+          return { date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute };
+        }
+        // Pacific date + time -> ISO (handles PST/PDT).
+        function toISO(date, time) {
+          for (var i = 0, offs = ['-08:00', '-07:00']; i < 2; i++) {
+            var d = new Date(date + 'T' + time + ':00' + offs[i]); var p = parts(d.toISOString());
+            if (p.date === date && p.time === time) return d.toISOString();
+          }
+          return new Date(date + 'T' + time + ':00-08:00').toISOString();
+        }
+        function when(s) {
+          var md = { weekday: 'short', month: 'short', day: 'numeric' }, multi = s.ends_at && fmt(s.starts_at, md) !== fmt(s.ends_at, md), un = parts(s.starts_at).time === '00:00';
+          var tm = { hour: 'numeric', minute: '2-digit' };
+          return multi ? fmt(s.starts_at, md) + ' – ' + fmt(s.ends_at, md) + (un ? ' · times TBA' : '') : un ? 'Time TBA' : fmt(s.starts_at, tm) + (s.ends_at ? ' – ' + fmt(s.ends_at, tm) : '');
+        }
+        function num(j) { return j === null || j === '' || isNaN(Number(j)) ? 999 : Number(j); }
+        function roster() { return D.roster.slice().sort(function (a, b) { return num(a.jersey) - num(b.jersey); }); }
+        function byId(id) { return D.roster.filter(function (r) { return r.registration_id === id; })[0]; }
+        function link(r) { return r.code ? 'https://phaseplayhoops.com/summit-select/' + slug(r.name) + '#k=' + r.code : null; }
+        function copy(text, btn) {
+          var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1400); };
+          if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt('Copy:', text); }); else prompt('Copy:', text);
+        }
+        function flash(msg, bad) { barMsg.textContent = msg; barMsg.className = bad ? 'err' : 'ok'; }
+        function saveBar(label, fn) {
+          bar.hidden = !fn; barMsg.textContent = ''; barMsg.className = 'muted'; barBtn.textContent = label || 'Save';
+          barBtn.onclick = fn ? function () {
+            barBtn.disabled = true; barMsg.textContent = 'Saving…'; barMsg.className = 'muted';
+            fn().then(function (m) { barBtn.disabled = false; flash(m || 'Saved'); }, function (e) { barBtn.disabled = false; flash('Not saved: ' + e.message, true); });
+          } : null;
+        }
+        function reload() { return call({ action: 'ss_admin' }).then(function (d) { D = d; }); }
+        function field(lbl, input) { return el('div', {}, [el('label', { text: lbl }), input]); }
+        function sel(opts, val) { return el('select', {}, opts.map(function (o) { return el('option', { value: o[0], text: o[1], selected: o[0] === val }); })); }
+
+        // ---------- Login ----------
+        function open(code) {
+          errEl.textContent = ''; CODE = code;
+          reload().then(function () {
+            try { sessionStorage.setItem('pp-coach', code); } catch (e) {}
+            document.getElementById('login').hidden = true; app.hidden = false; render();
+          }, function (e) { errEl.textContent = e.message === 'wrong_code' ? 'Wrong code.' : e.message; CODE = ''; });
+        }
+        document.getElementById('login').addEventListener('submit', function (e) { e.preventDefault(); open(document.getElementById('code').value.trim()); });
+        try { var saved = sessionStorage.getItem('pp-coach'); if (saved) open(saved); } catch (e) {}
+
+        // ---------- Shell ----------
+        var TABS = [['attendance', 'Attendance'], ['schedule', 'Schedule'], ['games', 'Games & stats'], ['notes', 'Notes'], ['roster', 'Roster']];
+        function render() {
+          app.innerHTML = ''; saveBar(null, null);
+          app.appendChild(el('div', { class: 'tabs' }, TABS.map(function (t) {
+            return el('button', { class: TAB === t[0] ? 'on' : '', text: t[1], onclick: function () { TAB = t[0]; STATE = {}; try { sessionStorage.setItem('ss-coach-tab', TAB); } catch (e) {} render(); window.scrollTo(0, 0); } });
+          })));
+          ({ attendance: attendance, schedule: schedule, games: games, notes: notes, roster: rosterTab })[TAB]();
+        }
+
+        // ---------- Attendance ----------
+        var ATT = [['present', 'Here'], ['late', 'Late'], ['excused', 'Excused'], ['absent', 'Absent'], ['injured', 'Injured']];
+        function attendance() {
+          var evs = D.schedule.filter(function (s) { return s.kind === 'practice' || s.kind === 'game' || s.kind === 'tournament' || s.kind === 'workout' || s.kind === 'testing'; });
+          var now = Date.now();
+          if (!STATE.sid) {
+            var next = evs.filter(function (s) { return Date.parse(s.ends_at || s.starts_at) >= now - 6 * 36e5; })[0] || evs[evs.length - 1];
+            STATE.sid = next ? next.id : null;
+          }
+          app.appendChild(el('h2', { text: 'Attendance' }));
+          app.appendChild(el('p', { class: 'muted', text: 'Log absence notices ahead of time as Excused (with the reason), then mark the rest after practice. Injured players fill in on their own.' }));
+          if (!evs.length) return app.appendChild(el('p', { class: 'muted', text: 'Add practices on the Schedule tab first.' }));
+          var pick = el('select', { onchange: function () { STATE.sid = Number(pick.value); render(); } }, evs.map(function (s) {
+            return el('option', { value: s.id, selected: s.id === STATE.sid, text: fmt(s.starts_at, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + s.title + (s.location ? ' · ' + s.location : '') });
+          }));
+          app.appendChild(field('Practice or event', pick));
+          var sid = STATE.sid, cur = {};
+          D.attendance.forEach(function (a) { if (a.schedule_id === sid) cur[a.registration_id] = { status: a.status, note: a.note || '' }; });
+          roster().forEach(function (r) { if (!cur[r.registration_id] && (r.status === 'injured' || r.status === 'inactive')) cur[r.registration_id] = { status: 'injured', note: '', auto: true }; });
+          var draft = JSON.parse(JSON.stringify(cur));
+          var sumEl = el('div', { class: 'sum' });
+          function summary() {
+            var c = { present: 0, late: 0, excused: 0, absent: 0, injured: 0, none: 0 };
+            roster().forEach(function (r) { var s = draft[r.registration_id]; c[s && s.status ? s.status : 'none']++; });
+            sumEl.innerHTML = '';
+            [['present', 'Here'], ['late', 'Late'], ['excused', 'Excused'], ['absent', 'Absent'], ['injured', 'Injured'], ['none', 'Not marked']].forEach(function (x) { if (c[x[0]]) sumEl.appendChild(el('span', { text: x[1] + ' ' + c[x[0]] })); });
+          }
+          app.appendChild(sumEl);
+          app.appendChild(el('div', { class: 'row' }, [el('span'), el('button', { class: 'ghost', text: 'Mark everyone else Here', onclick: function () {
+            roster().forEach(function (r) { if (!draft[r.registration_id] || !draft[r.registration_id].status) draft[r.registration_id] = { status: 'present', note: '' }; });
+            paint();
+          } })]));
+          var list = el('div');
+          app.appendChild(list);
+          function paint() {
+            list.innerHTML = '';
+            roster().forEach(function (r) {
+              var d = draft[r.registration_id] || (draft[r.registration_id] = { status: '', note: '' });
+              var note = el('input', { placeholder: 'Reason (optional)', value: d.note, oninput: function () { d.note = note.value; } });
+              list.appendChild(el('div', { class: 'card' }, [
+                el('div', { class: 'row' }, [el('b', {}, [el('span', { class: 'jn', text: r.jersey }), r.name]), r.status !== 'active' ? el('span', { class: 'pill ' + r.status, text: r.status }) : null]),
+                el('div', { class: 'seg' }, ATT.map(function (o) {
+                  return el('button', { type: 'button', class: o[0] + (d.status === o[0] ? ' on' : ''), text: o[1], onclick: function () { d.status = d.status === o[0] ? '' : o[0]; paint(); } });
+                })),
+                (d.status && d.status !== 'present') ? el('div', { style: 'margin-top:6px' }, [note]) : null
+              ]));
+            });
+            summary();
+          }
+          paint();
+          saveBar('Save attendance', function () {
+            var rows = roster().map(function (r) { var d = draft[r.registration_id] || {}; return { registration_id: r.registration_id, status: d.status || '', note: d.note || '' }; });
+            return call({ action: 'ss_att_save', schedule_id: sid, rows: rows }).then(reload).then(function () { return 'Saved'; });
+          });
+          // Upcoming notices
+          var up = D.attendance.filter(function (a) {
+            var s = D.schedule.filter(function (x) { return x.id === a.schedule_id; })[0];
+            return s && Date.parse(s.ends_at || s.starts_at) >= now && a.status !== 'present';
+          });
+          app.appendChild(el('h2', { text: 'Coming up: out or excused' }));
+          if (!up.length) app.appendChild(el('p', { class: 'muted', text: 'No absence notices logged for upcoming events.' }));
+          up.map(function (a) { return { a: a, s: D.schedule.filter(function (x) { return x.id === a.schedule_id; })[0] }; })
+            .sort(function (x, y) { return Date.parse(x.s.starts_at) - Date.parse(y.s.starts_at); })
+            .forEach(function (x) {
+              var r = byId(x.a.registration_id);
+              app.appendChild(el('div', { class: 'card soft' }, [el('div', { class: 'row' }, [el('b', { text: r ? r.name : '?' }), el('span', { class: 'muted', text: fmt(x.s.starts_at, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + x.s.title })]),
+                el('div', { class: 'muted', text: x.a.status + (x.a.note ? ': ' + x.a.note : '') })]));
+            });
+        }
+
+        // ---------- Schedule ----------
+        var KINDS = [['practice', 'Practice'], ['game', 'Game / league'], ['tournament', 'Tournament'], ['workout', 'Workout'], ['testing', 'Testing'], ['other', 'Other']];
+        function schedule() {
+          app.appendChild(el('div', { class: 'row' }, [el('h2', { text: 'Schedule' }), el('button', { text: '+ Add', onclick: function () { schedForm(null); } })]));
+          app.appendChild(el('p', { class: 'muted', text: 'Everything here shows on the team board (Pacific time). Leave the start time empty for "time TBA".' }));
+          var box = el('div', { class: 'card' }); app.appendChild(box);
+          var now = Date.now(), showPast = STATE.past;
+          var list = D.schedule.filter(function (s) { return showPast || Date.parse(s.ends_at || s.starts_at) >= now - 864e5; });
+          list.forEach(function (s) {
+            var past = Date.parse(s.ends_at || s.starts_at) < now;
+            box.appendChild(el('div', { class: 'ev' + (past ? ' past' : '') }, [
+              el('div', { class: 'd' }, [el('small', { text: fmt(s.starts_at, { weekday: 'short' }) }), el('b', { text: fmt(s.starts_at, { day: 'numeric' }) }), el('small', { text: fmt(s.starts_at, { month: 'short' }) })]),
+              el('div', {}, [el('b', { text: s.title }), el('div', { class: 'muted', text: when(s) + (s.location ? ' · ' + s.location : '') }), s.details ? el('div', { class: 'muted', text: s.details }) : null]),
+              el('button', { class: 'ghost', text: 'Edit', onclick: function () { schedForm(s); } })
+            ]));
+          });
+          if (!list.length) box.appendChild(el('p', { class: 'muted', text: 'Nothing scheduled.' }));
+          app.appendChild(el('p', {}, [el('button', { class: 'ghost', text: showPast ? 'Hide past' : 'Show past', onclick: function () { STATE.past = !showPast; render(); } }),
+            ' ', el('button', { class: 'ghost', text: 'Add weekly practices', onclick: weeklyForm })]));
+        }
+        function schedForm(s) {
+          app.innerHTML = '';
+          var p = s ? parts(s.starts_at) : null, e = s && s.ends_at ? parts(s.ends_at) : null;
+          var multi = s && e && e.date !== p.date;
+          var f = {
+            kind: sel(KINDS, s ? s.kind : 'practice'), title: el('input', { value: s ? s.title : 'Practice' }),
+            date: el('input', { type: 'date', value: p ? p.date : '' }), end_date: el('input', { type: 'date', value: multi ? e.date : '' }),
+            start: el('input', { type: 'time', value: p && p.time !== '00:00' ? p.time : '' }), end: el('input', { type: 'time', value: e && !(multi && e.time === '23:59') ? e.time : '' }),
+            location: el('input', { value: s ? s.location || '' : '' }), details: el('textarea', { text: s ? s.details || '' : '' })
+          };
+          if (s) f.details.value = s.details || '';
+          app.appendChild(el('h2', { text: s ? 'Edit event' : 'Add event' }));
+          app.appendChild(el('div', { class: 'card' }, [field('Type', f.kind), field('Title', f.title),
+            el('div', { class: 'grid2' }, [field('Date', f.date), field('End date (multi-day)', f.end_date), field('Start time', f.start), field('End time', f.end)]),
+            field('Location', f.location), field('Details (families see this)', f.details)]));
+          var msg = el('p', { class: 'err' });
+          app.appendChild(msg);
+          app.appendChild(el('p', { class: 'row' }, [el('button', { class: 'ghost', text: 'Cancel', onclick: render }),
+            s ? el('button', { class: 'danger', text: 'Delete', onclick: function () {
+              if (!confirm('Delete "' + s.title + '" on ' + fmt(s.starts_at, { month: 'short', day: 'numeric' }) + '? Attendance for it is deleted too.')) return;
+              call({ action: 'ss_sched_delete', id: s.id }).then(reload).then(render, function (er) { msg.textContent = er.message; });
+            } }) : null]));
+          saveBar(s ? 'Save changes' : 'Add to schedule', function () {
+            var d = f.date.value; if (!d) return Promise.reject(new Error('Pick a date.'));
+            var st = f.start.value || '00:00', ed = f.end_date.value, et = f.end.value;
+            var starts = toISO(d, st), ends = ed && ed !== d ? toISO(ed, et || '23:59') : et ? toISO(d, et) : null;
+            return call({ action: 'ss_sched_save', id: s ? s.id : null, kind: f.kind.value, title: f.title.value, starts_at: starts, ends_at: ends, location: f.location.value, details: f.details.value })
+              .then(reload).then(function () { render(); return 'Saved'; });
+          });
+        }
+        function weeklyForm() {
+          app.innerHTML = '';
+          app.appendChild(el('h2', { text: 'Add weekly practices' }));
+          app.appendChild(el('p', { class: 'muted', text: 'Adds one practice per week on the chosen day between the two dates. Skip dates are left out (e.g. holidays).' }));
+          var f = { day: sel([['2', 'Tuesday'], ['3', 'Wednesday'], ['5', 'Friday'], ['1', 'Monday'], ['4', 'Thursday'], ['6', 'Saturday'], ['0', 'Sunday']], '2'),
+            title: el('input', { value: 'Practice' }), from: el('input', { type: 'date' }), to: el('input', { type: 'date' }),
+            start: el('input', { type: 'time', value: '19:30' }), end: el('input', { type: 'time', value: '21:00' }), location: el('input', { value: 'PCMS' }),
+            skip: el('input', { placeholder: 'e.g. 2026-12-25, 2027-01-01' }) };
+          app.appendChild(el('div', { class: 'card' }, [field('Day', f.day), field('Title', f.title), el('div', { class: 'grid2' }, [field('From', f.from), field('To', f.to), field('Start', f.start), field('End', f.end)]),
+            field('Location', f.location), field('Skip dates', f.skip)]));
+          app.appendChild(el('p', {}, [el('button', { class: 'ghost', text: 'Cancel', onclick: render })]));
+          saveBar('Add practices', function () {
+            if (!f.from.value || !f.to.value || !f.start.value) return Promise.reject(new Error('Fill in From, To and Start.'));
+            var skip = f.skip.value.split(/[,\s]+/).filter(Boolean), dates = [];
+            for (var t = new Date(f.from.value + 'T12:00:00Z'); t <= new Date(f.to.value + 'T12:00:00Z'); t = new Date(t.getTime() + 864e5)) {
+              var iso = t.toISOString().slice(0, 10);
+              if (String(t.getUTCDay()) === f.day.value && skip.indexOf(iso) < 0) dates.push(iso);
+            }
+            if (!dates.length) return Promise.reject(new Error('No matching days in that range.'));
+            if (dates.length > 30) return Promise.reject(new Error('That is ' + dates.length + ' practices; keep it to 30 at a time.'));
+            var dup = dates.filter(function (dt) { return D.schedule.some(function (s) { return s.kind === 'practice' && parts(s.starts_at).date === dt; }); });
+            if (dup.length && !confirm(dup.length + ' of these dates already have a practice. Add anyway?')) return Promise.reject(new Error('Cancelled.'));
+            return dates.reduce(function (p, dt) {
+              return p.then(function () { return call({ action: 'ss_sched_save', kind: 'practice', title: f.title.value || 'Practice', starts_at: toISO(dt, f.start.value), ends_at: f.end.value ? toISO(dt, f.end.value) : null, location: f.location.value }); });
+            }, Promise.resolve()).then(reload).then(function () { render(); return 'Added ' + dates.length; });
+          });
+        }
+
+        // ---------- Games & stats ----------
+        function games() {
+          app.appendChild(el('div', { class: 'row' }, [el('h2', { text: 'Games & stats' }), el('button', { text: '+ Add game', onclick: function () { gameForm(null); } })]));
+          app.appendChild(el('p', { class: 'muted', text: 'A game shows on the board and player pages only once it is Published. Enter Value Points from your stat tracker.' }));
+          if (!D.games.length) app.appendChild(el('p', { class: 'muted', text: 'No games yet.' }));
+          D.games.forEach(function (g) {
+            var n = D.results.filter(function (x) { return x.game === g.key; }).length;
+            app.appendChild(el('div', { class: 'card' }, [
+              el('div', { class: 'row' }, [el('h3', { text: 'vs ' + (g.opponent || 'TBA') }), el('span', { class: 'pill ' + (g.published ? 'active' : 'pending'), text: g.published ? 'Published' : 'Draft' })]),
+              el('div', { class: 'muted', text: new Date(g.played_on + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) + (g.result ? ' · ' + g.result : '') + (g.score ? ' ' + g.score : '') + ' · ' + n + ' stat lines' }),
+              el('div', { class: 'row', style: 'margin-top:8px;justify-content:flex-start' }, [
+                el('button', { text: 'Enter stats', onclick: function () { statsForm(g); } }), el('button', { class: 'ghost', text: 'Edit game', onclick: function () { gameForm(g); } })])
+            ]));
+          });
+        }
+        function gameForm(g) {
+          app.innerHTML = '';
+          var f = { played_on: el('input', { type: 'date', value: g ? g.played_on : '' }), opponent: el('input', { value: g ? g.opponent || '' : '' }),
+            result: sel([['', '—'], ['W', 'Win'], ['L', 'Loss'], ['T', 'Tie']], g ? g.result || '' : ''), score: el('input', { value: g ? g.score || '' : '', placeholder: '42-38' }),
+            film_url: el('input', { value: g ? g.film_url || '' : '', placeholder: 'https://…' }), published: el('input', { type: 'checkbox', checked: g && g.published, style: 'width:auto' }) };
+          app.appendChild(el('h2', { text: g ? 'Edit game' : 'Add game' }));
+          app.appendChild(el('div', { class: 'card' }, [el('div', { class: 'grid2' }, [field('Date', f.played_on), field('Opponent', f.opponent), field('Result', f.result), field('Score (us-them)', f.score)]),
+            field('Game film link', f.film_url), el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:16px;margin-top:14px' }, [f.published, 'Published (families can see it)'])]));
+          var msg = el('p', { class: 'err' }); app.appendChild(msg);
+          app.appendChild(el('p', { class: 'row' }, [el('button', { class: 'ghost', text: 'Cancel', onclick: render }),
+            g ? el('button', { class: 'danger', text: 'Delete game', onclick: function () {
+              if (!confirm('Delete the game vs ' + (g.opponent || 'TBA') + ' and all its stat lines? This cannot be undone.')) return;
+              call({ action: 'ss_game_delete', key: g.key }).then(reload).then(render, function (er) { msg.textContent = er.message; });
+            } }) : null]));
+          saveBar(g ? 'Save game' : 'Add game', function () {
+            if (!f.played_on.value) return Promise.reject(new Error('Pick a date.'));
+            return call({ action: 'ss_game_save', key: g ? g.key : null, played_on: f.played_on.value, opponent: f.opponent.value, result: f.result.value, score: f.score.value, film_url: f.film_url.value, published: f.published.checked })
+              .then(function (r) { return reload().then(function () { var ng = D.games.filter(function (x) { return x.key === r.key; })[0]; if (!g && ng) statsForm(ng); else render(); return 'Saved'; }); });
+          });
+        }
+        var SK = [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['stl', 'STL'], ['blk', 'BLK'], ['to', 'TO'], ['fgm', 'FGM'], ['fga', 'FGA'], ['tpm', '3PM'], ['tpa', '3PA'], ['ftm', 'FTM'], ['fta', 'FTA']];
+        function statsForm(g) {
+          app.innerHTML = '';
+          app.appendChild(el('h2', { text: 'Stats vs ' + (g.opponent || 'TBA') }));
+          app.appendChild(el('p', { class: 'muted', text: 'Leave VP empty for anyone who did not play (no line is saved for them). Each player sees only their own note and clip.' + (g.published ? '' : ' This game is still a Draft.') }));
+          var have = {}; D.results.forEach(function (x) { if (x.game === g.key) have[x.registration_id] = x; });
+          var inputs = [];
+          roster().forEach(function (r) {
+            var x = have[r.registration_id] || { stats: {} }, s = x.stats || {};
+            var vp = el('input', { type: 'number', step: '0.5', inputmode: 'decimal', value: x.value_points !== undefined ? x.value_points : '' });
+            var box = {}; SK.forEach(function (k) { box[k[0]] = el('input', { type: 'number', min: '0', inputmode: 'numeric', value: s[k[0]] !== undefined ? s[k[0]] : '' }); });
+            var note = el('textarea', { placeholder: 'Coach note for this game (only this player sees it)', style: 'min-height:56px' }); note.value = s.coach_note || '';
+            var film = el('input', { placeholder: 'Their clip link (optional)', value: x.film_url || '' });
+            var badges = el('input', { placeholder: 'Badges, comma separated (optional)', value: (x.badges || []).join(', ') });
+            inputs.push({ id: r.registration_id, vp: vp, box: box, note: note, film: film, badges: badges });
+            app.appendChild(el('div', { class: 'card' }, [
+              el('div', { class: 'row' }, [el('b', {}, [el('span', { class: 'jn', text: r.jersey }), r.name]), el('div', { style: 'width:110px' }, [el('label', { text: 'Value Points', style: 'margin:0 0 2px' }), vp])]),
+              el('div', { class: 'nums' }, SK.map(function (k) { return el('div', {}, [el('label', { text: k[1] }), box[k[0]]]); })),
+              el('div', { style: 'margin-top:8px' }, [note]), el('div', { class: 'grid2', style: 'margin-top:6px' }, [film, badges])
+            ]));
+          });
+          app.appendChild(el('p', {}, [el('button', { class: 'ghost', text: 'Back to games', onclick: render })]));
+          saveBar('Save stats', function () {
+            var rows = inputs.map(function (i) {
+              var st = {}; SK.forEach(function (k) { if (i.box[k[0]].value !== '') st[k[0]] = Number(i.box[k[0]].value); });
+              if (i.note.value.trim()) st.coach_note = i.note.value.trim();
+              return { registration_id: i.id, value_points: i.vp.value, stats: st, film_url: i.film.value, badges: i.badges.value.split(',').map(function (b) { return b.trim(); }).filter(Boolean) };
+            });
+            var bad = rows.filter(function (r) { var s = r.stats; return (s.fgm || 0) > (s.fga || 0) || (s.tpm || 0) > (s.tpa || 0) || (s.ftm || 0) > (s.fta || 0) || (s.tpm || 0) > (s.fgm || 0) || (s.tpa || 0) > (s.fga || 0); });
+            if (bad.length) return Promise.reject(new Error('Check made vs attempted for ' + bad.map(function (r) { return byId(r.registration_id).name; }).join(', ') + '.'));
+            var orphan = rows.filter(function (r) { return r.value_points === '' && Object.keys(r.stats).length; });
+            if (orphan.length && !confirm(orphan.map(function (r) { return byId(r.registration_id).name; }).join(', ') + ' have stats but no VP, so their line will not be saved. Continue?')) return Promise.reject(new Error('Cancelled.'));
+            return call({ action: 'ss_stats_save', game: g.key, rows: rows }).then(function (r) { return reload().then(function () { return 'Saved ' + r.saved + ' lines'; }); });
+          });
+        }
+
+        // ---------- Notes ----------
+        var NK = [['note', 'Note'], ['feedback', 'Feedback'], ['goal', 'Goal'], ['other', 'Other']];
+        function notes() {
+          app.appendChild(el('h2', { text: 'Player notes' }));
+          app.appendChild(el('p', { class: 'muted', text: 'Each note shows only on that player’s own page.' }));
+          var who = sel([['', 'Choose a player…']].concat(roster().map(function (r) { return [r.registration_id, '#' + r.jersey + ' ' + r.name]; })), STATE.who || '');
+          who.onchange = function () { STATE.who = who.value; STATE.edit = null; render(); };
+          app.appendChild(field('Player', who));
+          if (!STATE.who) {
+            var cnt = {}; D.notes.forEach(function (n) { cnt[n.registration_id] = (cnt[n.registration_id] || 0) + 1; });
+            app.appendChild(el('div', { class: 'card' }, roster().map(function (r) { return el('div', { class: 'row', style: 'padding:4px 0' }, [el('span', { text: '#' + r.jersey + ' ' + r.name }), el('span', { class: 'muted', text: (cnt[r.registration_id] || 0) + ' notes' })]); })));
+            return;
+          }
+          var ed = STATE.edit ? D.notes.filter(function (n) { return n.id === STATE.edit; })[0] : null;
+          var f = { kind: sel(NK, ed ? ed.kind : 'note'), title: el('input', { value: ed ? ed.title || '' : '', placeholder: 'Optional' }), body: el('textarea', {}), url: el('input', { value: ed ? ed.url || '' : '', placeholder: 'Film clip or link (optional)' }) };
+          f.body.value = ed ? ed.body : '';
+          app.appendChild(el('div', { class: 'card' }, [el('h3', { text: ed ? 'Edit note' : 'New note' }), el('div', { class: 'grid2' }, [field('Type', f.kind), field('Title', f.title)]), field('Note', f.body), field('Link', f.url),
+            ed ? el('p', {}, [el('button', { class: 'ghost', text: 'Cancel edit', onclick: function () { STATE.edit = null; render(); } })]) : null]));
+          saveBar(ed ? 'Save note' : 'Add note', function () {
+            if (!f.body.value.trim()) return Promise.reject(new Error('Write the note first.'));
+            return call({ action: 'ss_note_save', id: ed ? ed.id : null, registration_id: STATE.who, kind: f.kind.value, title: f.title.value, body: f.body.value, url: f.url.value })
+              .then(reload).then(function () { STATE.edit = null; render(); return 'Saved'; });
+          });
+          var mine = D.notes.filter(function (n) { return n.registration_id === STATE.who; });
+          app.appendChild(el('h2', { text: 'On their page (' + mine.length + ')' }));
+          mine.forEach(function (n) {
+            app.appendChild(el('div', { class: 'card soft' }, [
+              el('div', { class: 'row' }, [el('b', { text: (n.title || NK.filter(function (k) { return k[0] === n.kind; })[0][1]) }), el('span', { class: 'muted', text: fmt(n.created_at, { month: 'short', day: 'numeric' }) })]),
+              el('p', { text: n.body, style: 'white-space:pre-wrap;margin:6px 0' }), n.url ? el('a', { href: n.url, target: '_blank', rel: 'noopener noreferrer', text: n.url }) : null,
+              el('div', { class: 'row', style: 'margin-top:8px;justify-content:flex-start' }, [el('button', { class: 'ghost', text: 'Edit', onclick: function () { STATE.edit = n.id; render(); window.scrollTo(0, 0); } }),
+                el('button', { class: 'danger', text: 'Delete', onclick: function () { if (!confirm('Delete this note from their page?')) return; call({ action: 'ss_note_delete', id: n.id }).then(reload).then(render); } })])
+            ]));
+          });
+        }
+
+        // ---------- Roster ----------
+        function rosterTab() {
+          var board = D.config && D.config.board_code ? 'https://phaseplayhoops.com/summit-select/#t=' + D.config.board_code : null;
+          app.appendChild(el('h2', { text: 'Roster & contacts' }));
+          var emails = []; roster().forEach(function (r) { [r.parent1_email, r.parent2_email].forEach(function (e) { if (e && emails.indexOf(e.toLowerCase()) < 0) emails.push(e.toLowerCase()); }); });
+          app.appendChild(el('div', { class: 'row', style: 'justify-content:flex-start' }, [
+            board ? el('button', { class: 'ghost', text: 'Copy team board link', onclick: function (e) { copy(board, e.target); } }) : null,
+            el('button', { class: 'ghost', text: 'Copy all parent emails (' + emails.length + ')', onclick: function (e) { copy(emails.join(', '), e.target); } })]));
+          roster().forEach(function (r) {
+            if (STATE.edit === r.registration_id) return app.appendChild(playerForm(r));
+            var l = link(r);
+            function who(n, e, p) {
+              if (!n && !e && !p) return null;
+              return el('div', { class: 'contact', style: 'margin-top:4px' }, [el('span', { text: n || '' }), ' ', e ? el('a', { href: 'mailto:' + e, text: e }) : null, p ? el('a', { href: 'tel:' + p.replace(/[^0-9+]/g, ''), text: p }) : null]);
+            }
+            app.appendChild(el('div', { class: 'card' }, [
+              el('div', { class: 'row' }, [el('b', {}, [el('span', { class: 'jn', text: r.jersey }), r.name]), el('span', {}, [el('span', { class: 'pill ' + r.status, text: r.status }), r.return_label ? el('span', { class: 'muted', text: ' ' + r.return_label }) : null])]),
+              r.status_note ? el('div', { class: 'muted', style: 'margin-top:4px', text: 'Coach only: ' + r.status_note }) : null,
+              who(r.parent1, r.parent1_email, r.parent1_phone), who(r.parent2, r.parent2_email, r.parent2_phone),
+              r.jersey_size ? el('div', { class: 'muted', text: 'Jersey: ' + r.jersey_size }) : null,
+              el('div', { class: 'row', style: 'margin-top:8px;justify-content:flex-start' }, [
+                l ? el('button', { class: 'ghost', text: 'Copy player link', onclick: function (e) { copy(l, e.target); } }) : el('span', { class: 'muted', text: 'No link code' }),
+                l ? el('a', { href: l, target: '_blank', rel: 'noopener noreferrer', text: 'Open their page' }) : null,
+                el('button', { class: 'ghost', text: 'Edit', onclick: function () { STATE.edit = r.registration_id; render(); } })])
+            ]));
+          });
+        }
+        function playerForm(r) {
+          var f = {};
+          [['name', 'Player name'], ['jersey', 'Jersey #'], ['return_label', 'Public status label (board shows this, e.g. "Back ~Dec 14")'], ['status_note', 'Coach-only note (injury details etc.)'],
+            ['parent1', 'Parent 1'], ['parent1_email', 'Parent 1 email'], ['parent1_phone', 'Parent 1 phone'], ['parent2', 'Parent 2'], ['parent2_email', 'Parent 2 email'], ['parent2_phone', 'Parent 2 phone'], ['jersey_size', 'Jersey size']]
+            .forEach(function (k) { f[k[0]] = { l: k[1], i: k[0] === 'status_note' ? el('textarea', {}) : el('input', { type: /email/.test(k[0]) ? 'email' : /phone/.test(k[0]) ? 'tel' : 'text' }) }; f[k[0]].i.value = r[k[0]] || ''; });
+          var status = sel([['active', 'Active'], ['pending', 'Pending'], ['injured', 'Injured'], ['inactive', 'Inactive']], r.status);
+          saveBar('Save ' + r.name.split(' ')[0], function () {
+            var body = { action: 'ss_player_save', id: r.registration_id, status: status.value };
+            Object.keys(f).forEach(function (k) { body[k] = f[k].i.value; });
+            return call(body).then(reload).then(function () { STATE.edit = null; render(); return 'Saved'; });
+          });
+          return el('div', { class: 'card', style: 'border-color:var(--orange)' }, [el('h3', { text: 'Edit ' + r.name }), field('Status', status)]
+            .concat(Object.keys(f).map(function (k) { return field(f[k].l, f[k].i); }))
+            .concat([el('p', {}, [el('button', { class: 'ghost', text: 'Cancel', onclick: function () { STATE.edit = null; render(); } })])]));
+        }
+      })();
+    </script>
+  </body>
+</html>

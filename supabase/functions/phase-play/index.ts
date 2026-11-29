@@ -11,6 +11,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //                checkin_admin, checkin_undo (coach code)
 // Day 2 teams:   teams_admin, teams_save, teams_publish (coach code); my_team (player's private link, published only)
 // Feedback:      fb_load, fb_save (player's private link, or no link + player name); fb_admin (coach code)
+// Summit Select: summit_board (team board code), summit_player (a rostered player's private link)
 const COHORTS = ["10 & Under", "5th/6th Girls", "5th/6th Boys", "7th/8th Girls", "7th/8th Boys"];
 // 10 & Under was first called "9 & Under"; pages cached under the old name still work.
 const U10 = "10 & Under";
@@ -331,6 +332,66 @@ async function fbNotify(f: { player: string; parent: string; email: string; rati
   }
 }
 
+// Summit Select team board: roster, schedule, published games, and top-5 leaderboards.
+// Never includes status_note (coach-only medical details), notes, or link codes.
+// standings_all (every player's value per category) is only used server-side for a player's own place.
+const SUMMIT_CATS = ["vp", "vp_avg", "pts", "reb", "ast", "stl", "blk"] as const;
+async function summitBoard() {
+  const [{ data: cfg }, { data: roster, error: e1 }, { data: sched, error: e2 }, { data: games, error: e3 }] = await Promise.all([
+    db.from("summit_config").select("team_name").eq("id", 1).maybeSingle(),
+    db.from("summit_roster").select("registration_id, name, jersey, status, return_label"),
+    db.from("summit_schedule").select("starts_at, ends_at, kind, title, location, details")
+      .gte("starts_at", new Date(Date.now() - 21 * 864e5).toISOString()).order("starts_at", { ascending: true }).limit(60),
+    db.from("summit_games").select("key, played_on, opponent, result, score, film_url").eq("published", true).order("played_on", { ascending: true }),
+  ]);
+  if (e1 || e2 || e3) throw e1 || e2 || e3;
+  const ros = roster ?? [];
+  const ids = ros.map((r) => r.registration_id);
+  const keys = (games ?? []).map((g) => g.key);
+  const [{ data: res, error: e4 }, { data: tests, error: e5 }, { data: sess, error: e6 }] = await Promise.all([
+    db.from("game_results").select("registration_id, game, stats, value_points").in("game", keys.length ? keys : ["-"]).in("registration_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
+    db.from("test_results").select("registration_id, created_at, ovr").in("registration_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]).order("created_at", { ascending: true }),
+    db.from("interphase_sessions").select("registration_id").not("completed_on", "is", null).in("registration_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
+  ]);
+  if (e4 || e5 || e6) throw e4 || e5 || e6;
+  const nameOf = new Map(ros.map((r) => [r.registration_id, r]));
+  const tot = new Map<string, Record<string, number>>();
+  for (const x of res ?? []) {
+    const t = tot.get(x.registration_id) ?? { gp: 0, vp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0 };
+    const s = (x.stats ?? {}) as Record<string, number>;
+    t.gp++; t.vp += Number(x.value_points) || 0;
+    for (const k of ["pts", "reb", "ast", "stl", "blk"]) t[k] += Number(s[k]) || 0;
+    tot.set(x.registration_id, t);
+  }
+  const all: Record<string, { id: string; value: number }[]> = {};
+  for (const c of SUMMIT_CATS) {
+    all[c] = [...tot.entries()].map(([id, t]) => ({ id, value: c === "vp_avg" ? Math.round((t.vp / t.gp) * 10) / 10 : Math.round(t[c] * 10) / 10 }))
+      .sort((a, b) => b.value - a.value);
+  }
+  // Testing (THE 100): best OVR, and most improved (latest minus first, 2+ tests).
+  const byP = new Map<string, number[]>();
+  for (const t of tests ?? []) { const a = byP.get(t.registration_id) ?? []; a.push(Number(t.ovr) || 0); byP.set(t.registration_id, a); }
+  all.test_best = [...byP.entries()].map(([id, a]) => ({ id, value: Math.max(...a) })).sort((a, b) => b.value - a.value);
+  all.test_gain = [...byP.entries()].filter(([, a]) => a.length > 1).map(([id, a]) => ({ id, value: a[a.length - 1] - a[0] })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
+  const done = new Map<string, number>();
+  for (const s of sess ?? []) done.set(s.registration_id, (done.get(s.registration_id) ?? 0) + 1);
+  all.workouts = [...done.entries()].map(([id, n]) => ({ id, value: n })).sort((a, b) => b.value - a.value);
+  const leaders: Record<string, { name: string; jersey: string | null; value: number }[]> = {};
+  for (const [c, list] of Object.entries(all)) {
+    leaders[c] = list.filter((x) => x.value > 0).slice(0, 5).map((x) => ({ name: nameOf.get(x.id)?.name ?? "", jersey: nameOf.get(x.id)?.jersey ?? null, value: x.value }));
+  }
+  const num = (j: string | null) => (j === null || j === "" || isNaN(Number(j)) ? 999 : Number(j));
+  return {
+    team_name: cfg?.team_name ?? "Summit Select",
+    roster: ros.map((r) => ({ name: r.name, jersey: r.jersey, status: r.status, return_label: r.return_label })).sort((a, b) => num(a.jersey) - num(b.jersey)),
+    schedule: sched ?? [],
+    games: games ?? [],
+    leaders,
+    team: { workouts: (sess ?? []).length, tests: (tests ?? []).length, games: keys.length },
+    standings_all: all,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -402,6 +463,41 @@ Deno.serve(async (req) => {
         return { key: k, title: s.title, day: s.day, time: s.time, who: s.who, published: isPub.has(k) && !!team, team: team ? "Team " + team : null, slots, result: resultOf[k] ?? null };
       });
       return json({ player: r.player.split(/\s+/)[0], games });
+    }
+
+    // ---- Summit Select (team board code, or a rostered player's private link) ----
+    if (action === "summit_board") {
+      const { data: cfg } = await db.from("summit_config").select("board_code").eq("id", 1).maybeSingle();
+      const t = clean(body.board, 40);
+      if (!cfg || !t || !safeEqual(t, cfg.board_code)) { await sleep(400); return json({ error: "bad_link" }, 404); }
+      const board = await summitBoard();
+      delete (board as any).standings_all;
+      return json({ board });
+    }
+    if (action === "summit_player") {
+      const who = await playerForToken(body.token);
+      const { data: me } = who ? await db.from("summit_roster").select("registration_id, name, jersey, status, return_label").eq("registration_id", who.id).maybeSingle() : { data: null };
+      if (!who || !me) { await sleep(400); return json({ error: "bad_link" }, 404); }
+      const board = await summitBoard();
+      const keys = board.games.map((g: { key: string }) => g.key);
+      const [{ data: res }, { data: tests }, { data: sess }, { data: notes }] = await Promise.all([
+        db.from("game_results").select("game, stats, value_points, badges, film_url").eq("registration_id", who.id).in("game", keys.length ? keys : ["-"]),
+        db.from("test_results").select("created_at, makes, points, ovr").eq("registration_id", who.id).order("created_at", { ascending: true }),
+        db.from("interphase_sessions").select("block_key, session_no, level, completed_on, test_score").eq("registration_id", who.id).not("completed_on", "is", null).order("completed_on", { ascending: true }),
+        db.from("summit_notes").select("kind, title, body, url, created_at").eq("registration_id", who.id).order("created_at", { ascending: false }),
+      ]);
+      const gameOf = new Map(board.games.map((g: { key: string }) => [g.key, g]));
+      const games = (res ?? []).map((x) => ({ ...(gameOf.get(x.game) as object), stats: x.stats ?? {}, value_points: Number(x.value_points), badges: x.badges ?? [], my_film: x.film_url ?? null }))
+        .sort((a: any, b: any) => String(a.played_on).localeCompare(String(b.played_on)));
+      // This player's own place in every category (private to their link).
+      const places: Record<string, { place: number; of: number; value: number }> = {};
+      for (const [cat, list] of Object.entries(board.standings_all as Record<string, { id: string; value: number }[]>)) {
+        const i = list.findIndex((x) => x.id === who.id);
+        if (i >= 0) places[cat] = { place: list.filter((x) => x.value > list[i].value).length + 1, of: list.length, value: list[i].value };
+      }
+      delete (board as any).standings_all;
+      return json({ me: { name: me.name, first: me.name.split(/\s+/)[0], jersey: me.jersey, status: me.status, return_label: me.return_label },
+        games, places, tests: tests ?? [], sessions: sess ?? [], notes: notes ?? [], board });
     }
 
     // ---- Camp check-in (public: names only, never who has checked in) ----

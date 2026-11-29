@@ -20,6 +20,12 @@
   to = "/team/index.html"
   status = 200
 
+# Summit Select: /summit-select/#t=BOARD is the team board; /summit-select/first-last#k=CODE is a player's own page.
+[[redirects]]
+  from = "/summit-select/*"
+  to = "/summit-select/index.html"
+  status = 200
+
 # Post-camp feedback: /feedback/billy-nunes#k=CODE ties answers to that player (same code as the Interphase link).
 # /feedback/ with no code asks for the player's name. /feedback/results.html is the coach view (real file, not redirected).
 [[redirects]]

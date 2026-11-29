@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light" />
+    <title>Summit Select - Phase Play</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --ink: #161616; --ink-soft: #404040; --ink-faint: #6f6f6f; --line: #e3e3e3; --orange: #e85d04; --orange-deep: #c24e02; --orange-soft: #fbe3cf; --green: #17803d; --red: #b42318; }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { margin: 0; background: #fff; color: var(--ink); font-family: "Barlow", system-ui, sans-serif; font-size: 17px; line-height: 1.45; }
+      .wrap { max-width: 600px; margin: 0 auto; padding: 0 16px 48px; }
+      header { padding: 26px 0 6px; }
+      .kicker { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 14px; color: var(--orange-deep); margin: 0; }
+      h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: clamp(38px, 11vw, 54px); line-height: .95; margin: 4px 0 6px; }
+      h1 .no { color: var(--orange); margin-right: 8px; }
+      .lede { color: var(--ink-soft); margin: 0; }
+      .err { color: var(--red); font-weight: 600; margin-top: 18px; }
+      .tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; overflow-x: auto; margin: 16px -16px 0; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tabs a { flex: none; padding: 7px 13px; border-radius: 999px; background: #f1f1f1; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14px; }
+      .tabs a:active { background: var(--orange-soft); }
+      section { scroll-margin-top: 64px; }
+      .sec-h { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 30px; line-height: 1; margin: 34px 0 0; }
+      .sec-sub { color: var(--ink-faint); margin: 4px 0 0; font-size: 15px; }
+      .card { border: 1px solid var(--line); border-top: 4px solid var(--orange); border-radius: 0 0 10px 10px; padding: 14px; margin-top: 14px; }
+      .card h3 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 22px; line-height: 1; margin: 0 0 4px; }
+      .card p { margin: 0; color: var(--ink-soft); }
+      .empty { margin-top: 12px; padding: 14px; border-radius: 10px; background: #fafafa; color: var(--ink-faint); font-size: 15px; }
+      .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; background: #f1f1f1; color: var(--ink-soft); }
+      .pill.pending { background: #fff4d6; color: #8a5a00; }
+      .pill.injured, .pill.inactive { background: #fde7e5; color: var(--red); }
+      .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: var(--orange); color: #fff; text-decoration: none; font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 21px; text-align: center; box-shadow: 0 2px 0 var(--orange-deep); }
+      .btn.dark { background: #161616; box-shadow: none; }
+      .btn:active { transform: translateY(1px); box-shadow: none; }
+      .btn i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--orange); font-size: 13px; padding-left: 2px; }
+      .btn small { font-family: "Barlow", sans-serif; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 15px; opacity: .9; }
+      .note { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #161616; color: #fff; }
+      .note span { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #ffb27a; }
+      .note b { display: block; font-size: 17px; margin-bottom: 2px; }
+      .note p { margin: 0; color: #fff; font-size: 16px; line-height: 1.4; white-space: pre-line; }
+      .note a { color: #ffb27a; font-weight: 700; }
+      .note time { display: block; margin-top: 6px; font-size: 12px; color: #bdbdbd; }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .stat { padding: 9px 8px; box-shadow: 0 0 0 .5px var(--line); }
+      .stat b { display: block; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 24px; line-height: 1.05; }
+      .stat span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+      .stat small { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+      .ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
+      .rank { padding: 9px 12px; border: 1.5px solid var(--orange); border-radius: 10px; }
+      .rank span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+      .rank b { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; color: var(--orange-deep); }
+      .rank small { margin-left: 5px; font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+      .gm-t { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .gm-t strong { margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 22px; color: var(--orange-deep); white-space: nowrap; }
+      .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .badge { padding: 5px 10px; border-radius: 999px; background: #161616; color: #fff; font-weight: 700; font-size: 13px; }
+      table { width: 100%; border-collapse: collapse; font-size: 15px; }
+      th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+      thead th { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); }
+      td.n, th.n { text-align: right; white-space: nowrap; }
+      .jn { display: inline-block; min-width: 30px; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 19px; color: var(--orange-deep); }
+      tr.me td { background: var(--orange-soft); font-weight: 700; }
+      .lb { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 14px; }
+      .lb ol { list-style: none; padding: 0; margin: 8px 0 0; }
+      .lb li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+      .lb li i { width: 18px; font-style: normal; font-weight: 800; color: var(--ink-faint); font-size: 14px; }
+      .lb li.top i { color: var(--orange); }
+      .lb li span { flex: 1; }
+      .lb li b { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 20px; }
+      .lb li.me { font-weight: 700; color: var(--orange-deep); }
+      .sched { list-style: none; padding: 0; margin: 10px 0 0; }
+      .sched li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .sched li.past { opacity: .5; }
+      .sched .d { text-align: center; border-radius: 8px; background: #f6f6f6; padding: 4px 0; line-height: 1.05; }
+      .sched .d small { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--orange-deep); }
+      .sched .d b { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 26px; }
+      .sched .t b { display: block; }
+      .sched .t span { font-size: 14px; color: var(--ink-soft); }
+      .chart { display: block; width: 100%; height: auto; margin-top: 10px; }
+      .chg { font-weight: 800; }
+      .chg.up { color: var(--green); }
+      .chg.down { color: var(--red); }
+      .blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+      .blk { padding: 10px 12px; border-radius: 10px; background: #fafafa; }
+      .blk span { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+      .blk b { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 26px; }
+      .blk small { font-size: 13px; color: var(--ink-faint); font-weight: 600; }
+      .bar { height: 6px; margin-top: 4px; border-radius: 3px; background: #e9e9e9; overflow: hidden; }
+      .bar div { height: 100%; background: var(--orange); }
+      footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
+      footer a { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <p class="kicker">Phase Play · Summit Select</p>
+        <h1 id="h">Summit Select</h1>
+        <p class="lede" id="lede">Loading…</p>
+      </header>
+      <div id="app"></div>
+      <footer>Questions? Text Coach Michael at <a href="sms:+15415310150" style="white-space:nowrap">541-531-0150</a>.<br />Phase Play Hoops, 2026</footer>
+    </main>
+    <script>
+      // Summit Select program page.
+      //   /summit-select/#t=<board code>          team board (roster, schedule, games, top-5 leaderboards)
+      //   /summit-select/<first-last>#k=<code>    a player's own page: their stats, tests, workouts, coach notes, plus the team board
+      // The name in the path is only a label; the code decides what loads. Medical details never reach this page.
+      (function () {
+        var API = 'https://yubopkxclvupxbeouhiu.supabase.co/functions/v1/phase-play';
+        var TZ = 'America/Los_Angeles';
+        var app = document.getElementById('app'), lede = document.getElementById('lede'), h = document.getElementById('h');
+        function el(tag, attrs, kids) {
+          var n = document.createElement(tag);
+          Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); });
+          (kids || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
+          return n;
+        }
+        function fmt(n) { n = Number(n) || 0; return Math.round(n * 10) / 10 === Math.round(n) ? String(Math.round(n)) : (Math.round(n * 10) / 10).toFixed(1); }
+        function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+        function pct(m, a) { return a ? Math.round((m / a) * 100) + '%' : '–'; }
+        function day(iso, opts) { return new Date(iso).toLocaleString('en-US', Object.assign({ timeZone: TZ }, opts)); }
+        function dateOnly(d) { return new Date(d + 'T12:00:00-08:00'); }
+        function safeUrl(u) { return typeof u === 'string' && /^https:\/\//.test(u) ? u : null; }
+        function isFilm(u) { return typeof u === 'string' && /^https:\/\/((www\.)?(youtube\.com|youtu\.be)|you\.pixellot\.link)\//.test(u); }
+        function slug(n) { return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+        var STATUS = { pending: 'Pending', injured: 'Injured', inactive: 'Inactive' };
+        var CATS = [
+          ['vp', 'Value Points', 'Season total'], ['vp_avg', 'VP per game', ''], ['pts', 'Points', ''], ['reb', 'Rebounds', ''],
+          ['ast', 'Assists', ''], ['stl', 'Steals', ''], ['blk', 'Blocks', ''],
+          ['test_best', 'THE 100', 'Best OVR'], ['test_gain', 'Most improved', 'THE 100 OVR gain'], ['workouts', 'Interphase', 'Sessions done']
+        ];
+        var BLOCKS = [['stationary', 'Stationary Handling'], ['motion', 'Motion Combos'], ['form', 'Form Shooting'], ['pickup', 'Pickup Series'],
+          ['pullup', 'Pullup Series'], ['finishing', 'Rollup Finishing'], ['passing', 'Dribble Catch Passing']];
+        var KIND = { practice: 'Practice', game: 'Game', tournament: 'Tournament', workout: 'Workout', testing: 'Testing', other: '' };
+
+        function section(id, title, sub, kids) {
+          return el('section', { id: id }, [el('h2', { class: 'sec-h', text: title }), sub ? el('p', { class: 'sec-sub', text: sub }) : null].concat(kids));
+        }
+        function stat(v, label, sub) { return el('div', { class: 'stat' }, [el('b', { text: v }), el('span', { text: label }), sub ? el('small', { text: ' ' + sub }) : null]); }
+        function filmBtn(url, label, sub) { return el('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, [el('i', { 'aria-hidden': 'true', text: '▶' }), label, sub ? el('small', { text: sub }) : null]); }
+
+        // ---- Team board pieces ----
+        function scheduleSec(b) {
+          var now = Date.now();
+          var list = (b.schedule || []).filter(function (s) { return Date.parse(s.ends_at || s.starts_at) >= now - 2 * 864e5; });
+          if (!list.length) return section('schedule', 'Schedule', '', [el('p', { class: 'empty', text: 'The team schedule will show here once Coach Michael adds it.' })]);
+          return section('schedule', 'Schedule', 'Pacific time', [el('ul', { class: 'sched' }, list.map(function (s) {
+            var t = day(s.starts_at, { hour: 'numeric', minute: '2-digit' }) + (s.ends_at ? ' – ' + day(s.ends_at, { hour: 'numeric', minute: '2-digit' }) : '');
+            var past = Date.parse(s.ends_at || s.starts_at) < now;
+            return el('li', { class: past ? 'past' : '' }, [
+              el('div', { class: 'd' }, [el('small', { text: day(s.starts_at, { weekday: 'short' }) }), el('b', { text: day(s.starts_at, { day: 'numeric' }) }), el('small', { text: day(s.starts_at, { month: 'short' }) })]),
+              el('div', { class: 't' }, [el('b', { text: (KIND[s.kind] && s.kind !== 'other' && s.title.indexOf(KIND[s.kind]) < 0 ? KIND[s.kind] + ': ' : '') + s.title }),
+                el('span', { text: t + (s.location ? ' · ' + s.location : '') }), s.details ? el('span', { text: ' ' }) : null, s.details ? el('div', { text: s.details, style: 'font-size:14px;color:var(--ink-faint)' }) : null])
+            ]);
+          }))]);
+        }
+        function rosterSec(b, meName) {
+          return section('roster', 'Roster', (b.roster || []).length + ' players', [el('table', {}, [
+            el('thead', {}, [el('tr', {}, [el('th', { text: '#' }), el('th', { text: 'Player' }), el('th', { class: 'n', text: 'Status' })])]),
+            el('tbody', {}, (b.roster || []).map(function (r) {
+              return el('tr', { class: r.name === meName ? 'me' : '' }, [el('td', {}, [el('span', { class: 'jn', text: r.jersey || '' })]), el('td', { text: r.name }),
+                el('td', { class: 'n' }, [STATUS[r.status] ? el('span', { class: 'pill ' + r.status, text: STATUS[r.status] }) : el('span', { class: 'pill', text: 'Active' }),
+                  r.return_label && r.status !== 'active' ? el('div', { text: r.return_label, style: 'font-size:12px;color:var(--ink-faint);margin-top:2px' }) : null])]);
+            }))])]);
+        }
+        function gamesSec(b) {
+          var g = b.games || [];
+          if (!g.length) return section('games', 'Games', '', [el('p', { class: 'empty', text: 'Game results, box scores and film show here after each game.' })]);
+          return section('games', 'Games', g.length + ' played', g.slice().reverse().map(function (x) {
+            return el('div', { class: 'card' }, [el('div', { class: 'gm-t' }, [el('h3', { text: 'vs ' + (x.opponent || 'TBA') }),
+              el('span', { text: dateOnly(x.played_on).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), style: 'color:var(--ink-faint);font-size:14px' }),
+              x.result || x.score ? el('strong', { text: [x.result, x.score].filter(Boolean).join(' ') }) : null]),
+              isFilm(x.film_url) ? filmBtn(x.film_url, 'Watch game film') : null]);
+          }));
+        }
+        function leadersSec(b, meName) {
+          var L = b.leaders || {};
+          var shown = CATS.filter(function (c) { return (L[c[0]] || []).length; });
+          if (!shown.length) return section('leaders', 'Leaderboards', '', [el('p', { class: 'empty', text: 'Leaderboards fill in as games, THE 100 tests and Interphase sessions come in.' })]);
+          return section('leaders', 'Leaderboards', 'Top 5 in each category', [el('div', { class: 'lb' }, shown.map(function (c) {
+            var list = L[c[0]];
+            return el('div', { class: 'card' }, [el('h3', { text: c[1] }), c[2] ? el('p', { text: c[2], style: 'font-size:14px' }) : null, el('ol', {}, list.map(function (x) {
+              // Ties share a place (two players on 5 rebounds are both 1st).
+              var place = list.filter(function (y) { return y.value > x.value; }).length + 1;
+              return el('li', { class: (x.name === meName ? 'me' : '') + (place === 1 ? ' top' : '') }, [el('i', { text: String(place) }),
+                el('span', { text: (x.jersey !== null && x.jersey !== '' ? '#' + x.jersey + ' ' : '') + x.name }), el('b', { text: (c[0] === 'test_gain' ? '+' : '') + fmt(x.value) })]);
+            }))]);
+          }))]);
+        }
+        function boardSecs(b, meName) {
+          var t = b.team || {};
+          return [
+            section('team', 'Team', '', [el('div', { class: 'stats' }, [stat(String((b.roster || []).filter(function (r) { return r.status === 'active'; }).length), 'Active'),
+              stat(String(t.games || 0), 'Games'), stat(String(t.workouts || 0), 'Workouts'), stat(String(t.tests || 0), 'Tests')])]),
+            scheduleSec(b), leadersSec(b, meName), gamesSec(b), rosterSec(b, meName)
+          ];
+        }
+
+        // ---- Player pieces ----
+        function notesSec(notes) {
+          var LBL = { note: 'A note from Coach Michael', feedback: 'Feedback', goal: 'Goal', other: 'From Coach Michael' };
+          if (!notes.length) return section('notes', 'Coach notes', '', [el('p', { class: 'empty', text: 'Notes and feedback from Coach Michael will show here.' })]);
+          return section('notes', 'Coach notes', '', notes.map(function (n) {
+            var u = safeUrl(n.url);
+            return el('div', { class: 'note' }, [el('span', { text: LBL[n.kind] || LBL.note }), n.title ? el('b', { text: n.title }) : null, el('p', { text: n.body }),
+              u ? el('p', {}, [el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: isFilm(u) ? '▶ Watch clip' : 'Open link' })]) : null,
+              el('time', { text: day(n.created_at, { month: 'short', day: 'numeric', year: 'numeric' }) })]);
+          }));
+        }
+        function seasonSec(d) {
+          var g = d.games;
+          if (!g.length) return section('season', 'My season', '', [el('p', { class: 'empty', text: 'Your stats, Value Points and game-by-game box scores show here after your first Summit Select game.' })]);
+          var T = { vp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0 };
+          g.forEach(function (x) { T.vp += x.value_points || 0; Object.keys(T).forEach(function (k) { if (k !== 'vp') T[k] += Number(x.stats[k]) || 0; }); });
+          var n = g.length, P = d.places || {};
+          var ranks = [['vp', 'Team VP rank'], ['vp_avg', 'VP per game'], ['pts', 'Points'], ['reb', 'Rebounds'], ['ast', 'Assists'], ['stl', 'Steals'], ['blk', 'Blocks']]
+            .filter(function (c) { return P[c[0]] && P[c[0]].place <= 5 && P[c[0]].value > 0; });
+          var kids = [
+            el('div', { class: 'stats' }, [stat(fmt(T.vp), 'Total VP'), stat(fmt(T.vp / n), 'VP / game'), stat(String(n), 'Games'), stat(fmt(T.pts / n), 'PPG'),
+              stat(fmt(T.reb / n), 'RPG'), stat(fmt(T.ast / n), 'APG'), stat(fmt(T.stl / n), 'SPG'), stat(fmt(T.blk / n), 'BPG'),
+              stat(pct(T.fgm, T.fga), 'FG', T.fgm + '/' + T.fga), stat(pct(T.tpm, T.tpa), '3PT', T.tpm + '/' + T.tpa), stat(pct(T.ftm, T.fta), 'FT', T.ftm + '/' + T.fta), stat(fmt(T.to / n), 'TO / game')]),
+            ranks.length ? el('div', { class: 'ranks' }, ranks.map(function (c) { return el('div', { class: 'rank' }, [el('span', { text: c[1] }), el('b', { text: ord(P[c[0]].place) }), el('small', { text: 'of ' + P[c[0]].of })]); })) : null,
+            el('h3', { text: 'Game log', style: 'font-family:\'Barlow Condensed\',sans-serif;font-weight:800;text-transform:uppercase;font-size:22px;margin:22px 0 0' })
+          ];
+          g.slice().reverse().forEach(function (x) {
+            var s = x.stats || {};
+            var film = isFilm(x.my_film) ? x.my_film : isFilm(x.film_url) ? x.film_url : null;
+            kids.push(el('div', { class: 'card' }, [
+              el('div', { class: 'gm-t' }, [el('h3', { text: 'vs ' + (x.opponent || 'TBA') }), el('span', { text: dateOnly(x.played_on).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), style: 'color:var(--ink-faint);font-size:14px' }),
+                el('strong', { text: fmt(x.value_points) + ' VP' })]),
+              el('div', { class: 'stats' }, [stat(String(s.pts || 0), 'PTS'), stat(String(s.reb || 0), 'REB'), stat(String(s.ast || 0), 'AST'), stat(String(s.stl || 0), 'STL'),
+                stat(String(s.blk || 0), 'BLK'), stat(String(s.to || 0), 'TO'), stat((s.fgm || 0) + '/' + (s.fga || 0), 'FG'), stat((s.ftm || 0) + '/' + (s.fta || 0), 'FT')]),
+              (x.badges || []).length ? el('div', { class: 'badges' }, x.badges.map(function (b) { return el('span', { class: 'badge', text: b }); })) : null,
+              s.coach_note ? el('div', { class: 'note' }, [el('span', { text: 'A note from Coach Michael' }), el('p', { text: s.coach_note })]) : null,
+              film ? filmBtn(film, 'Watch game film') : null
+            ]));
+          });
+          return section('season', 'My season', '', kids);
+        }
+        function chart(vals) {
+          var W = 320, H = 120, p = 18, max = 100, n = vals.length;
+          var x = function (i) { return n < 2 ? W / 2 : p + (i * (W - 2 * p)) / (n - 1); }, y = function (v) { return H - p - (v / max) * (H - 2 * p); };
+          var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'chart'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'THE 100 OVR by test: ' + vals.join(', '));
+          function add(tag, a) { var e = document.createElementNS(ns, tag); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); svg.appendChild(e); return e; }
+          [0, 50, 100].forEach(function (g) { add('line', { x1: p, x2: W - p, y1: y(g), y2: y(g), stroke: '#ececec' }); });
+          if (n > 1) add('polyline', { points: vals.map(function (v, i) { return x(i) + ',' + y(v); }).join(' '), fill: 'none', stroke: '#e85d04', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+          vals.forEach(function (v, i) { add('circle', { cx: x(i), cy: y(v), r: 5, fill: '#e85d04' }); var t = add('text', { x: x(i), y: y(v) - 9, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#161616' }); t.textContent = v; });
+          return svg;
+        }
+        function testsSec(d) {
+          var t = d.tests || [];
+          if (!t.length) return section('testing', 'Testing', 'THE 100 shooting test', [el('p', { class: 'empty', text: 'Your THE 100 shooting test scores and progress chart show here after your first test.' })]);
+          var first = t[0].ovr, last = t[t.length - 1].ovr, best = Math.max.apply(null, t.map(function (x) { return x.ovr; })), diff = last - first;
+          return section('testing', 'Testing', 'THE 100 shooting test · ' + t.length + (t.length === 1 ? ' test' : ' tests'), [
+            el('div', { class: 'stats' }, [stat(String(last), 'Latest OVR'), stat(String(best), 'Best OVR'), stat(t.length > 1 ? (diff > 0 ? '+' : diff < 0 ? '−' : '') + Math.abs(diff) : '–', 'Change'), stat(String(t[t.length - 1].makes) + '%', 'Latest makes')]),
+            t.length > 1 ? chart(t.map(function (x) { return x.ovr; })) : null,
+            el('table', { style: 'margin-top:10px' }, [el('thead', {}, [el('tr', {}, [el('th', { text: 'Date' }), el('th', { class: 'n', text: 'Makes' }), el('th', { class: 'n', text: 'Points' }), el('th', { class: 'n', text: 'OVR' })])]),
+              el('tbody', {}, t.slice().reverse().map(function (x) { return el('tr', {}, [el('td', { text: day(x.created_at, { month: 'short', day: 'numeric', year: 'numeric' }) }), el('td', { class: 'n', text: x.makes + '/100' }), el('td', { class: 'n', text: String(x.points) }), el('td', { class: 'n' }, [el('b', { text: String(x.ovr) })])]); }))])
+          ]);
+        }
+        function workoutsSec(d, link) {
+          var s = d.sessions || [], by = {};
+          s.forEach(function (x) { by[x.block_key] = (by[x.block_key] || 0) + 1; });
+          var lastDone = s.length ? s[s.length - 1].completed_on : null;
+          return section('workouts', 'Workouts', 'Interphase · ' + s.length + ' sessions done' + (lastDone ? ' · last ' + dateOnly(lastDone).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''), [
+            el('a', { class: 'btn dark', href: link }, ['Open my Interphase workouts']),
+            el('div', { class: 'blocks' }, BLOCKS.map(function (b) {
+              var n = Math.min(by[b[0]] || 0, 10);
+              return el('div', { class: 'blk' }, [el('span', { text: b[1] }), el('b', { text: String(n) }), el('small', { text: ' / 10' }), el('div', { class: 'bar' }, [el('div', { style: 'width:' + n * 10 + '%' })])]);
+            }))
+          ]);
+        }
+
+        function tabs(list) { return el('nav', { class: 'tabs', 'aria-label': 'Sections' }, list.map(function (t) { return el('a', { href: '#' + t[0], 'data-sec': t[0], text: t[1] }); })); }
+        // In-page tabs scroll without touching the #k= / #t= code in the address bar.
+        app.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[data-sec]');
+          if (!a) return;
+          e.preventDefault();
+          var s = document.getElementById(a.getAttribute('data-sec'));
+          if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        function call(body) {
+          return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); });
+        }
+        function fail(msg) { lede.textContent = ''; app.appendChild(el('p', { class: 'err', text: msg })); }
+
+        var hash = location.hash || '';
+        var k = (/[#&]k=([A-Za-z0-9]+)/.exec(hash) || [])[1], t = (/[#&]t=([A-Za-z0-9]+)/.exec(hash) || [])[1];
+        if (k) {
+          call({ action: 'summit_player', token: k }).then(function (r) {
+            if (!r.ok || !r.body.me) return fail('This link didn’t open. Check that you used the whole link from Coach Michael, or text him for a new one.');
+            var d = r.body, me = d.me;
+            document.title = me.name + ' - Summit Select';
+            h.textContent = '';
+            if (me.jersey !== null && me.jersey !== '') h.appendChild(el('span', { class: 'no', text: '#' + me.jersey }));
+            h.appendChild(document.createTextNode(me.name));
+            lede.textContent = 'Your Summit Select page: your stats, testing, workouts and notes from Coach Michael, plus the team board.';
+            if (STATUS[me.status]) lede.appendChild(el('span', { style: 'display:block;margin-top:8px' }, [el('span', { class: 'pill ' + me.status, text: STATUS[me.status] }), me.return_label ? ' ' + me.return_label : null]));
+            var ipLink = '/interphase/' + slug(me.name) + '#k=' + k;
+            app.appendChild(tabs([['notes', 'Notes'], ['season', 'My season'], ['testing', 'Testing'], ['workouts', 'Workouts'], ['schedule', 'Schedule'], ['leaders', 'Leaders'], ['roster', 'Roster']]));
+            [notesSec(d.notes || []), seasonSec(d), testsSec(d), workoutsSec(d, ipLink)].concat(boardSecs(d.board, me.name)).forEach(function (s) { app.appendChild(s); });
+          }).catch(function () { fail('Couldn’t load right now. Check your connection and try again.'); });
+        } else if (t) {
+          call({ action: 'summit_board', board: t }).then(function (r) {
+            if (!r.ok || !r.body.board) return fail('This team link didn’t open. Ask Coach Michael for the current link.');
+            var b = r.body.board;
+            h.textContent = b.team_name || 'Summit Select';
+            lede.textContent = 'Team board: schedule, leaderboards, games and roster. Each player’s own link has their full stats and coach notes.';
+            app.appendChild(tabs([['schedule', 'Schedule'], ['leaders', 'Leaders'], ['games', 'Games'], ['roster', 'Roster']]));
+            boardSecs(b, null).forEach(function (s) { app.appendChild(s); });
+          }).catch(function () { fail('Couldn’t load right now. Check your connection and try again.'); });
+        } else {
+          lede.textContent = 'Open the private link Coach Michael sent you. It has your stats, testing, workouts and coach notes.';
+        }
+      })();
+    </script>
+  </body>
+</html>

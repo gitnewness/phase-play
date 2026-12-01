@@ -89,6 +89,10 @@
       .films { display: grid; gap: 8px; margin-top: 14px; }
       .film { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; text-align: center; min-height: 54px; padding: 12px 16px; border-radius: 10px; background: var(--orange); color: #fff; text-decoration: none; font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 21px; box-shadow: 0 2px 0 var(--orange-deep); }
       .film:active { transform: translateY(1px); box-shadow: none; }
+      .breakdown { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+      .bd-head { margin: 0 0 2px; text-align: center; font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 17px; color: var(--ink-soft); }
+      .breakdown .film { background: var(--ink); box-shadow: 0 2px 0 #000; }
+      .breakdown .film i { color: var(--ink); }
       .film i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--orange); font-size: 13px; padding-left: 2px; box-sizing: border-box; }
       .film small { font-family: "Barlow", sans-serif; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 15px; opacity: .9; }
       footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
@@ -172,6 +176,11 @@
               : filmParts.length ? filmParts.map(function (x) { return filmBtn(x.url, 'Watch ' + (x.label || 'film'), x.note || ''); })
               : isFilm(r.film_url) ? [filmBtn(r.film_url, 'Watch game film')] : [];
             if (filmBtns.length) card.appendChild(el('div', { class: 'films' }, filmBtns));
+            // Coach Michael's personal video breakdown (Loom), saved as stats.breakdown [{label, url}].
+            var bdParts = (Array.isArray(s.breakdown) ? s.breakdown : []).filter(function (x) { return x && typeof x.url === 'string' && /^https:\/\/(www\.)?loom\.com\/share\/[A-Za-z0-9]+/.test(x.url); });
+            if (bdParts.length) card.appendChild(el('div', { class: 'films breakdown' }, [el('p', { class: 'bd-head', text: 'Your video breakdown from Coach Michael' })].concat(bdParts.map(function (x, j) {
+              return filmBtn(x.url, 'Watch ' + (x.label || 'Part ' + (j + 1)), x.note || '');
+            }))));
             // Level pills, Getting Started → Locked In: where the player is now and the next level up.
             card.appendChild(el('ol', { class: 'ladder', 'aria-label': 'Levels' }, LEVELS.slice().reverse().map(function (L, j) {
               var idx = LEVELS.length - 1 - j, cls = idx === li ? 'now' : idx === li - 1 ? 'next' : idx > li ? 'done' : '';

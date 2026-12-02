@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Interphase Workout Sheets · Phase Play</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Printable Interphase sheets for 8.5x11: every drill with its reps and a checkbox for each of the 10 sessions. */
+      @page { size: letter; margin: 0.4in; }
+      :root { --ink: #161616; --soft: #404040; --faint: #6f6f6f; --line: #bdbdbd; --orange: #e85d04; --orange-deep: #c24e02; --orange-soft: #fbe3cf; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #e9e9e9; color: var(--ink); font-family: "Barlow", system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .bar { position: sticky; top: 0; z-index: 2; background: #161616; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between; }
+      .bar b { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 20px; }
+      .bar span { color: #cfcfcf; font-size: 15px; }
+      .bar button { border: 0; border-radius: 8px; background: var(--orange); color: #fff; padding: 12px 22px; font: 800 20px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+      .sheet { width: 8.5in; min-height: 11in; margin: 18px auto; padding: 0.4in; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.15); display: flex; flex-direction: column; }
+      @media (max-width: 8.8in) { .sheet { width: auto; min-height: 0; margin: 12px; padding: 16px; } }
+
+      .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 4px solid var(--orange); padding-bottom: 8px; }
+      .brand { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 13pt; color: var(--orange-deep); }
+      .grp { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 15pt; line-height: 1; margin-top: 2px; }
+      .who { display: flex; gap: 14px; font-size: 13pt; font-weight: 600; white-space: nowrap; }
+      .who i { display: inline-block; border-bottom: 1.5px solid var(--ink); width: 2.1in; height: 1em; vertical-align: bottom; }
+      .who i.short { width: 0.6in; }
+
+      .block { margin-top: 16px; break-inside: avoid; }
+      h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 27pt; line-height: .95; margin: 0; }
+      h2 small { font-size: 16pt; color: var(--orange-deep); margin-left: 8px; }
+      .focus { margin: 4px 0 0; font-size: 13.5pt; font-weight: 700; }
+      .sets { margin: 2px 0 0; font-size: 12.5pt; color: var(--soft); }
+
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+      th { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 11pt; color: var(--soft); padding: 2px 0 4px; }
+      th.s { text-align: center; }
+      th.d { text-align: left; }
+      col.reps { width: 0.95in; }
+      col.s { width: 0.31in; }
+      td { border-top: 1px solid var(--line); padding: 5px 4px 5px 0; vertical-align: middle; }
+      td.r { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 14pt; color: var(--orange-deep); white-space: nowrap; }
+      td.n { font-size: 14pt; font-weight: 600; line-height: 1.15; }
+      td.c { text-align: center; padding: 5px 0; }
+      td.c span { display: inline-block; width: 0.22in; height: 0.22in; border: 1.6px solid var(--ink); border-radius: 3px; }
+      tr.sub td { border-top: 2px solid var(--ink); padding-top: 8px; font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 13pt; color: var(--ink); }
+      tr.extra td { background: var(--orange-soft); }
+      tr.extra td.n { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 12.5pt; }
+      tr.extra td.c span { width: 0.27in; border-radius: 3px; background: #fff; }
+      tr.date td.c span { width: 0.28in; height: 0.26in; border-width: 1.2px; }
+
+      .foot { margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; gap: 12px; font-size: 11.5pt; color: var(--faint); border-top: 1px solid var(--line); }
+      .foot b { color: var(--ink); }
+      @media print {
+        body { background: #fff; }
+        .bar { display: none; }
+        .sheet { width: auto; min-height: 10.2in; margin: 0; padding: 0; box-shadow: none; break-after: page; }
+        .sheet:last-child { break-after: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar"><div><b>Interphase workout sheets</b><br /><span>7 pages · letter size · one checkbox per drill for each of the 10 sessions</span></div><button type="button" onclick="window.print()">Print</button></div>
+    <div id="sheets"></div>
+    <script>
+      (function () {
+        // Workout content: copied from interphase/index.html (PROGRAM). Keep the two in sync when drills change.
+        var PROGRAM = [
+        { group: 'Daily Ball Handling — Focus on Offhand Positioning', blocks: [
+        // Stationary has levels: each session is done as 1-ball (Level 1) or 2-ball (Level 2).
+        { key: 'stationary', title: 'Stationary Ball Handling — Square Stance', focus: 'Focus on broad base and body rhythm', levels: {
+        1: { name: '1 Ball', sets: 'Level 1 · 1 ball.', cols: [
+        { drills: ['25x|Pound (R/L)', '25x|V-Dribble (R/L)', '25x|Crossovers', '25x|Swing the Purse (R/L)'] },
+        { drills: ['10x|Pound Cross Pound', '10x|V Cross Pound', '10x|InOut Cross', '10x|Cross Tween (R/L)', '10x|Pound Cross Tween', '10x|Cross Tween Behind', '10x|V Cross Tween Behind'] } ] },
+        2: { name: '2 Ball', sets: 'Level 2 · 2 balls.', cols: [
+        { drills: ['25x|Pound Sync', '25x|Pound Alternate', '25x|V-Sync', '25x|V-Alternate', '25x|Swing the Purse Sync', '25x|Swing the Purse Alternate'] },
+        { drills: ['10x|Cross Clockwise', '10x|Cross Alternate', '10x|Tween Alternate', '4x|Figure 8 Forward', '4x|Figure 8 Reverse', '1x|Piano Dribble Set'] } ] } } },
+        { key: 'motion', title: 'Motion Combos', focus: 'Focus on wide moving stance and tight dribble path (use a passing partner between combos, if available)', sets: '1 ball only. Take 1 small step each dribble.', cols: [
+        { drills: ['10x|Pound Cross Pound (Loop)', '5x|Pound Tween Cross (L/R)', '5x|Pound Cross Tween (L/R)'] },
+        { drills: ['10x|Pound Cross Tween Behind (Loop)', '10x|V Cross Tween Behind (Loop)', '10x|InOut Cross Tween Behind (Loop)'] } ] }
+        ] },
+        { group: 'Daily Shooting Drills', blocks: [
+        { key: 'form', title: 'Form Shooting', focus: 'Focus on efficient ball to shot path and follow through', cols: [
+        { drills: ['10x|1-Hand Form Shot (3-Ft)', '10x|1-Hand Form Shot (6-Ft)', '10x|2-Hand Form Shot (12-Ft)', '10x|2-Hand Form Shot (15-Ft)'] },
+        { drills: ['5x|Right Dribble Step Approach (1-2 Step)', '5x|Left Dribble Step Approach (1-2 Step)', '5x|Right Dribble Step Approach (Step Hop)', '5x|Left Dribble Step Approach (Step Hop)'] } ] },
+        { key: 'pickup', title: 'Pickup Series', focus: 'Focus on dribble outside foot and pickup at hip level', cols: [
+        { drills: ['5 makes|Right Pound Pickup', '5 makes|Left Pound Pickup', '5 makes|Right Split Pound Pickup', '5 makes|Left Split Pound Pickup'] },
+        { drills: ['5 makes|Left to Right Split Tween', '5 makes|Right to Left Split Tween', '5 makes|Left to Right Pound Tween', '5 makes|Right to Left Pound Tween'] } ] },
+        { key: 'pullup', title: 'Pullup Series', focus: 'Focus on off hand lift into protection & pickup', test: 'Accuracy test — 10x alternating 1-dribble pull-up elbow jumpers (from center 3-pt line). Makes out of 10:', cols: [
+        { label: 'Sweep Series (Center 3-Point Line)', drills: ['5 makes|Left Elbow — 1-Dribble Pivot to Square (Inside Out)', '5 makes|Left Elbow — 1-Dribble Jump Stop to Square (Hop Foot Replacement)', '5 makes|Left Elbow — 1-Dribble Step Back', '5 makes|Right Elbow — 1-Dribble Pivot to Square (Inside Out)', '5 makes|Right Elbow — 1-Dribble Jump Stop to Square (Hop Foot Replacement)', '5 makes|Right Elbow — 1-Dribble Step Back'] },
+        { label: 'Jab Series (Center 3-Point Line)', drills: ['5 makes|Left Elbow — 1-Dribble Pivot to Square (Inside Out)', '5 makes|Left Elbow — 1-Dribble Jump Stop to Square (Hop Foot Replacement)', '5 makes|Left Elbow — 1-Dribble Step Back', '5 makes|Right Elbow — 1-Dribble Pivot to Square (Inside Out)', '5 makes|Right Elbow — 1-Dribble Jump Stop to Square (Hop Foot Replacement)', '5 makes|Right Elbow — 1-Dribble Step Back'] } ] }
+        ] },
+        { group: 'Combo Finishing Drills', blocks: [
+        { key: 'finishing', title: 'Rollup Reverse Pivot Finishing', focus: 'Focus on accelerated footwork and high glass finishes', cols: [
+        { label: 'Sweep Series (Center 17-Ft)', drills: ['5x|Reverse Pivot + Pickup + Extend Lay', '5x|Reverse Pivot + Pickup + Classic Lay', '5x|Reverse Pivot + Tuck Hop + Classic Lay', '5x|Reverse Pivot + Tuck Hop + Cross Step', '5x|Reverse Pivot Stretch Spin + Pickup Lay', '5x|Reverse Pivot Stretch Spin + Cross Step'] },
+        { label: 'Jab Series (Center 17-Ft)', drills: ['5x|Reverse Pivot + Pickup + Extend Lay', '5x|Reverse Pivot + Pickup + Classic Lay', '5x|Reverse Pivot + Tuck Hop + Classic Lay', '5x|Reverse Pivot + Tuck Hop + Cross Step', '5x|Reverse Pivot Stretch Spin + Pickup Lay', '5x|Reverse Pivot Stretch Spin + Cross Step'] } ] }
+        ] },
+        { group: 'Daily Passing Drills', blocks: [
+        { key: 'passing', title: 'Dribble Catch Passing', focus: 'Focus on offhand position and driving pass with elbow below hand', cols: [
+        { drills: ['15x|Left Hand — Pound & Pass', '15x|Right Hand — Pound & Pass', '15x|Cross Front Clockwise — Pound Cross & Pass', '15x|Cross Front Counter Clockwise — Pound Cross & Pass'] },
+        { drills: ['15x|Cross Between Legs Clockwise — Pound Cross & Pass', '15x|Cross Between Legs Counter Clockwise — Pound Cross & Pass', '15x|Cross Behind Back Clockwise — Pound Cross & Pass', '15x|Cross Behind Back Counter Clockwise — Pound Cross & Pass'] } ] }
+        ] }
+        ];
+        var SESSIONS = 10;
+        // Printed pages at this type size: most blocks get their own page; Stationary prints one page per level.
+        var PAGES = [['stationary:1'], ['stationary:2'], ['motion', 'form'], ['pickup'], ['pullup'], ['finishing'], ['passing']];
+        var byKey = {}, groupOf = {};
+        PROGRAM.forEach(function (g) { g.blocks.forEach(function (b) { byKey[b.key] = b; groupOf[b.key] = g.group; }); });
+
+        function el(tag, attrs, kids) {
+          var n = document.createElement(tag);
+          Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); });
+          (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+          return n;
+        }
+        function boxes(cls) { var a = []; for (var i = 0; i < SESSIONS; i++) a.push(el('td', { class: 'c' }, [el('span')])); return a; }
+        function row(reps, name) { return el('tr', {}, [el('td', { class: 'r', text: reps }), el('td', { class: 'n', text: name })].concat(boxes())); }
+        function table(colsList, extra) {
+          var cg = el('colgroup', {}, [el('col', { class: 'reps' }), el('col')]);
+          for (var i = 0; i < SESSIONS; i++) cg.appendChild(el('col', { class: 's' }));
+          var head = el('tr', {}, [el('th', { class: 'd', text: 'Reps' }), el('th', { class: 'd', text: 'Drill' })]);
+          for (var s = 1; s <= SESSIONS; s++) head.appendChild(el('th', { class: 's', text: String(s) }));
+          var body = el('tbody');
+          colsList.forEach(function (c) {
+            if (c.label) body.appendChild(el('tr', { class: 'sub' }, [el('td', { colspan: String(SESSIONS + 2), text: c.label })]));
+            c.drills.forEach(function (d) { var p = d.split('|'); body.appendChild(row(p[0], p[1])); });
+          });
+          (extra || []).forEach(function (x) { body.appendChild(el('tr', { class: 'extra ' + (x.cls || '') }, [el('td', { class: 'r', text: '' }), el('td', { class: 'n', text: x.label })].concat(boxes()))); });
+          return el('table', {}, [cg, el('thead', {}, [head]), body]);
+        }
+        function block(b, only) {
+          var out = [];
+          var parts = b.levels ? (only ? [only] : [1, 2]).map(function (lv) { return { title: b.title, level: b.levels[lv].name, sets: b.levels[lv].sets, cols: b.levels[lv].cols }; })
+            : [{ title: b.title, sets: b.sets, cols: b.cols }];
+          parts.forEach(function (p) {
+            var extra = [{ label: 'Date done', cls: 'date' }];
+            if (b.test) extra.unshift({ label: 'Pull-up test: makes /10' });
+            out.push(el('div', { class: 'block' }, [
+              el('h2', {}, [p.title, p.level ? el('small', { text: 'Level ' + (p.level === '1 Ball' ? '1 · 1 ball' : '2 · 2 balls') }) : null]),
+              el('p', { class: 'focus', text: b.focus }),
+              p.sets ? el('p', { class: 'sets', text: p.sets }) : null,
+              b.test ? el('p', { class: 'sets', text: b.test.replace(/:$/, '.') }) : null,
+              table(p.cols, extra)
+            ]));
+          });
+          return out;
+        }
+        var root = document.getElementById('sheets');
+        PAGES.forEach(function (keys, i) {
+          var sheet = el('section', { class: 'sheet' }, [
+            el('div', { class: 'top' }, [el('div', {}, [el('div', { class: 'brand', text: 'Phase Play · Interphase' }), el('div', { class: 'grp', text: keys.map(function (k) { return groupOf[k.split(':')[0]]; }).filter(function (g, j, a) { return a.indexOf(g) === j; }).join(' · ') })]),
+              el('div', { class: 'who' }, [el('span', {}, ['Name ', el('i')]), el('span', {}, ['# ', el('i', { class: 'short' })])])])
+          ]);
+          keys.forEach(function (k) { var p = k.split(':'); block(byKey[p[0]], p[1] ? Number(p[1]) : 0).forEach(function (n) { sheet.appendChild(n); }); });
+          sheet.appendChild(el('div', { class: 'foot' }, [el('span', {}, ['Check a box for each drill you finish. ', el('b', { text: 'Log the session at practice check-in.' })]), el('span', { text: 'Page ' + (i + 1) + ' of ' + PAGES.length })]));
+          root.appendChild(sheet);
+        });
+      })();
+    </script>
+  </body>
+</html>

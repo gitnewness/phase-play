@@ -160,13 +160,28 @@
           app.appendChild(form);
           setTimeout(function () { input.focus(); }, 50);
         }
+        // Hidden coach door: hold the "Log your workouts" title for about a second to open the coach page on its Workouts tab.
+        function longPress(node) {
+          var t = null;
+          function stop() { clearTimeout(t); t = null; }
+          node.addEventListener('pointerdown', function () {
+            stop();
+            t = setTimeout(function () {
+              try { sessionStorage.setItem('ss-coach-tab', 'workouts'); } catch (e) {}
+              location.href = '/summit-select/coach.html';
+            }, 900);
+          });
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { node.addEventListener(ev, stop); });
+          node.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+          return node;
+        }
         function load() { return call({ action: 'ss_kiosk_load' }).then(function (j) { data = j; }); }
 
         // ---- Names ----
         function names() {
           clear();
           var roster = data.roster.slice().sort(function (a, b) { return (Number(a.jersey) || 999) - (Number(b.jersey) || 999) || a.name.localeCompare(b.name); });
-          app.appendChild(el('header', {}, [el('div', {}, [el('p', { class: 'kicker', text: 'Summit Select · ' + dayName(data.today) }), el('h1', { text: 'Log your workouts' })]),
+          app.appendChild(el('header', {}, [el('div', {}, [el('p', { class: 'kicker', text: 'Summit Select · ' + dayName(data.today) }), longPress(el('h1', { text: 'Log your workouts', style: '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none' }))]),
             el('button', { class: 'ghost', type: 'button', text: 'Refresh', on: { click: function () { load().then(names).catch(function () {}); } } })]));
           var tod = data.sessions.filter(function (x) { return x.completed_on === data.today; }), who = {};
           tod.forEach(function (x) { who[x.registration_id] = 1; });

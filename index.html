@@ -1191,7 +1191,8 @@
           if (left <= 0) {
             document.body.classList.add('reg-closed');
             document.querySelectorAll('.btn-cohort').forEach(function (b) { b.textContent = 'Registration closed'; b.removeAttribute('href'); b.setAttribute('aria-disabled', 'true'); });
-            if (bar) { bar.hidden = false; bar.classList.add('is-closed'); document.getElementById('reg-bar-text').textContent = 'Registration is closed'; bar.querySelector('[data-reg-left]').hidden = true; }
+            // November registration is over: the top bar points to the next camp (Squad Phase teaser).
+            if (bar) { bar.hidden = false; bar.classList.remove('is-closed'); bar.href = '/squad-phase/'; document.getElementById('reg-bar-text').textContent = 'Next camp: Squad Phase · 3v3 · Dec 21–22 · Join the list →'; bar.querySelector('[data-reg-left]').hidden = true; }
             if (box) box.hidden = true;
             return false;
           }

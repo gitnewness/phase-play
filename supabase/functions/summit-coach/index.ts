@@ -37,6 +37,14 @@ function newToken(len = 24): string {
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }
 
+// Interphase workout blocks (same keys as phase-play's IP_BLOCKS and interphase/index.html).
+const KIOSK_BLOCKS = ["stationary", "motion", "form", "pickup", "pullup", "finishing", "passing"];
+// A date in Bend (Pacific time) as YYYY-MM-DD, offset by whole days.
+function pacificDate(offsetDays: number): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(new Date(Date.now() + offsetDays * 86400000));
+}
+
 // The coach code is checked against ADMIN_CODE (if that secret exists) or else a salted hash in admin_config.
 async function codeMatches(code: string): Promise<boolean | null> {
   const envCode = (Deno.env.get("ADMIN_CODE") ?? "").trim();
@@ -230,6 +238,64 @@ Deno.serve(async (req) => {
       const { error } = await db.from("summit_notes").delete().eq("id", Number(body.id) || 0);
       if (error) throw error;
       return json({ ok: true });
+    }
+
+    // ---- Practice kiosk (summit-select/practice.html): players tap their name and log Interphase sessions. ----
+    // Rows go to interphase_sessions, the same table each player's own Interphase link writes, so they show on
+    // the player's page and the Interphase feed. A session already marked done is never changed from here.
+    if (action === "ss_kiosk_load") {
+      const { data: roster, error } = await db.from("summit_roster").select("registration_id, name, jersey, status");
+      if (error) throw error;
+      const ids = (roster ?? []).filter((r) => r.status !== "inactive").map((r) => r.registration_id);
+      const { data: sess, error: e2 } = await db.from("interphase_sessions")
+        .select("registration_id, block_key, session_no, level, completed_on")
+        .in("registration_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]).not("completed_on", "is", null);
+      if (e2) throw e2;
+      return json({
+        today: pacificDate(0),
+        roster: (roster ?? []).filter((r) => r.status !== "inactive").map((r) => ({ id: r.registration_id, name: r.name, jersey: r.jersey, status: r.status })),
+        sessions: sess ?? [],
+      });
+    }
+
+    if (action === "ss_kiosk_log") {
+      const rid = clean(body.registration_id, 60);
+      if (!rid || !(await ssPlayer(rid))) return json({ error: "invalid" }, 400);
+      const date = clean(body.date, 10);
+      const earliest = pacificDate(-14), latest = pacificDate(0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < earliest || date > latest) return json({ error: "bad_date" }, 400);
+      const items = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
+      const rows: Record<string, unknown>[] = [];
+      for (const it of items as Record<string, unknown>[]) {
+        const block = clean(it.block, 40), n = Number(it.session_no);
+        if (!KIOSK_BLOCKS.includes(block) || !Number.isInteger(n) || n < 1 || n > 10) return json({ error: "invalid" }, 400);
+        const score = it.test_score === null || it.test_score === undefined || it.test_score === "" ? null : Number(it.test_score);
+        rows.push({
+          registration_id: rid, block_key: block, session_no: n,
+          level: block === "stationary" ? (Number(it.level) === 1 ? 1 : 2) : null,
+          test_score: block === "pullup" && score !== null && Number.isInteger(score) && score >= 0 && score <= 10 ? score : null,
+        });
+      }
+      if (!rows.length) return json({ error: "invalid" }, 400);
+      const { data: have } = await db.from("interphase_sessions").select("block_key, session_no, completed_on")
+        .eq("registration_id", rid).in("block_key", rows.map((r) => r.block_key as string));
+      const done = new Set((have ?? []).filter((h) => h.completed_on).map((h) => h.block_key + "|" + h.session_no));
+      const exists = new Set((have ?? []).map((h) => h.block_key + "|" + h.session_no));
+      let logged = 0, already = 0;
+      for (const r of rows) {
+        const k = r.block_key + "|" + r.session_no;
+        if (done.has(k)) { already++; continue; }
+        const patch = { completed_on: date, level: r.level, updated_at: new Date().toISOString(), ...(r.test_score !== null ? { test_score: r.test_score } : {}) };
+        const { error } = exists.has(k)
+          ? await db.from("interphase_sessions").update(patch).eq("registration_id", rid).eq("block_key", r.block_key as string).eq("session_no", r.session_no as number)
+          : await db.from("interphase_sessions").insert({ ...r, ...patch, drills: [] });
+        if (error) throw error;
+        done.add(k);
+        logged++;
+      }
+      const { count } = await db.from("interphase_sessions").select("block_key", { count: "exact", head: true })
+        .eq("registration_id", rid).not("completed_on", "is", null);
+      return json({ ok: true, logged, already, total: count ?? 0 });
     }
 
     return json({ error: "unknown_action" }, 400);

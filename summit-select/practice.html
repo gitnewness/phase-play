@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Practice Check-In · Summit Select</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Practice kiosk: Coach Michael signs in once on his phone or tablet; players tap their name and log Interphase sessions. */
+      :root { --ink: #161616; --ink-soft: #404040; --ink-faint: #6f6f6f; --line: #e3e3e3; --orange: #e85d04; --orange-deep: #c24e02; --orange-soft: #fbe3cf; --panel: #fafafa; }
+      * { box-sizing: border-box; }
+      html, body { overflow-x: clip; }
+      body { margin: 0; background: #fff; color: var(--ink); font-family: "Barlow", system-ui, sans-serif; font-size: 17px; line-height: 1.4; -webkit-tap-highlight-color: transparent; }
+      .wrap { max-width: 900px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 120px; }
+      .cond { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; }
+      header { padding: 18px 0 10px; border-bottom: 4px solid var(--orange); margin-bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+      .kicker { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--orange-deep); margin: 0; }
+      h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: clamp(32px, 8vw, 46px); line-height: .95; margin: 4px 0 0; }
+      h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 22px; margin: 22px 0 10px; }
+      button { font: inherit; cursor: pointer; }
+      .ghost { border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 16px; font-weight: 700; }
+      .err { color: #b91c1c; font-weight: 600; min-height: 1.4em; }
+
+      /* Sign-in */
+      .login { max-width: 360px; margin: 40px auto; text-align: center; }
+      .login input { width: 100%; font-size: 22px; padding: 14px; border: 1.5px solid var(--line); border-radius: 10px; text-align: center; letter-spacing: .1em; }
+      .big { display: block; width: 100%; margin-top: 12px; border: 0; border-radius: 12px; background: var(--orange); color: #fff; padding: 18px; font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: 24px; }
+      .big[disabled] { background: #d6d6d6; color: #777; }
+
+      /* Names */
+      .lede { color: var(--ink-soft); margin: 0 0 14px; font-size: 18px; }
+      .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .name { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 108px; padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--panel); text-align: left; color: var(--ink); }
+      .name:active { transform: scale(.98); background: var(--orange-soft); }
+      .name .jn { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 34px; line-height: 1; color: var(--orange); }
+      .name .nm { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 24px; line-height: 1; }
+      .name .wk { margin-top: auto; font-size: 13.5px; font-weight: 600; color: var(--ink-faint); }
+      .name .wk b { color: var(--orange-deep); }
+
+      /* Player screen */
+      .who { display: flex; align-items: baseline; gap: 12px; }
+      .who .jn { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 44px; color: var(--orange); line-height: 1; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip { border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 16px; font-weight: 700; font-size: 16px; }
+      .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+      .blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+      .blk { border: 2px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+      .blk.on { border-color: var(--orange); box-shadow: 0 6px 18px rgba(232, 93, 4, .16); }
+      .blk.full { opacity: .55; }
+      .blk-top { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; background: none; text-align: left; color: var(--ink); }
+      .tick { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #cfcfcf; display: grid; place-items: center; font-weight: 800; color: #fff; }
+      .blk.on .tick { background: var(--orange); border-color: var(--orange); }
+      .blk-t { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 21px; line-height: 1.05; }
+      .blk-s { font-size: 14px; color: var(--ink-faint); font-weight: 600; margin-top: 2px; }
+      .bar { height: 6px; background: #eee; border-radius: 99px; margin-top: 7px; overflow: hidden; }
+      .bar i { display: block; height: 100%; background: var(--orange); border-radius: 99px; }
+      .blk-more { padding: 0 14px 14px; display: grid; gap: 10px; }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .row > span { font-weight: 700; font-size: 15px; color: var(--ink-soft); }
+      .step { display: flex; align-items: center; gap: 6px; }
+      .step button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 22px; font-weight: 800; color: var(--ink); }
+      .step b { min-width: 74px; text-align: center; font-family: "Barlow Condensed", sans-serif; font-size: 22px; }
+      .seg { display: flex; gap: 6px; }
+      .seg button { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px; font-weight: 700; font-size: 15px; }
+      .seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+      .score { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: 100%; }
+      .score button { height: 40px; border-radius: 8px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; }
+      .score button.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+      .note { font-size: 13.5px; color: var(--ink-faint); }
+
+      .dock { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px max(16px, env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); border-top: 1px solid var(--line); }
+      .dock .in { max-width: 900px; margin: 0 auto; display: flex; gap: 10px; }
+      .dock .ghost { flex: none; }
+      .dock .big { margin: 0; flex: 1; padding: 16px; font-size: 22px; }
+
+      /* Done */
+      .done { text-align: center; padding: 60px 0 20px; }
+      .done .chk { width: 96px; height: 96px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; margin: 0 auto 16px; font-size: 54px; font-weight: 800; }
+      .done h1 { font-size: clamp(40px, 11vw, 64px); }
+      .done p { font-size: 20px; color: var(--ink-soft); margin: 10px 0 0; }
+      .done .tot { margin-top: 18px; display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--orange-soft); font-weight: 700; color: var(--ink); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="app"></main>
+    <script>
+      (function () {
+        var API = 'https://yubopkxclvupxbeouhiu.supabase.co/functions/v1/summit-coach';
+        var BLOCKS = [
+          { key: 'stationary', title: 'Stationary Ball Handling', levels: true },
+          { key: 'motion', title: 'Motion Combos' },
+          { key: 'form', title: 'Form Shooting' },
+          { key: 'pickup', title: 'Pickup Series' },
+          { key: 'pullup', title: 'Pullup Series', test: true },
+          { key: 'finishing', title: 'Rollup Reverse Pivot Finishing' },
+          { key: 'passing', title: 'Dribble Catch Passing' }
+        ];
+        var SESSIONS = 10, IDLE_MS = 90000;
+        var app = document.getElementById('app');
+        var CODE = '', data = null, idle = null;
+
+        function el(tag, attrs, kids) {
+          var n = document.createElement(tag);
+          Object.keys(attrs || {}).forEach(function (k) {
+            if (k === 'text') n.textContent = attrs[k];
+            else if (k === 'on') Object.keys(attrs.on).forEach(function (ev) { n.addEventListener(ev, attrs.on[ev]); });
+            else if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+          });
+          (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+          return n;
+        }
+        function call(body) {
+          body.code = CODE;
+          return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || j.error || 'failed'); return j; }); });
+        }
+        // While a player's screen is open, any tap restarts the idle timer; idle for 90s returns to the names.
+        var bump = null;
+        document.addEventListener('pointerdown', function () { if (bump) bump(); });
+        function clear() { app.innerHTML = ''; window.scrollTo(0, 0); clearTimeout(idle); bump = null; }
+        function first(n) { return String(n || '').split(/\s+/)[0]; }
+        // YYYY-MM-DD shifted by days, from the server's Pacific "today".
+        function shift(day, d) { var t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); }
+        function dayName(day) { return new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+        function doneSet(id) {
+          var s = {};
+          data.sessions.forEach(function (x) { if (x.registration_id === id) s[x.block_key + '|' + x.session_no] = x; });
+          return s;
+        }
+        function weekCount(id) {
+          var from = shift(data.today, -6);
+          return data.sessions.filter(function (x) { return x.registration_id === id && x.completed_on >= from; }).length;
+        }
+
+        // ---- Sign-in ----
+        function login(msg) {
+          clear();
+          var input = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Coach code', 'aria-label': 'Coach code' });
+          var err = el('p', { class: 'err', text: msg || '' });
+          var go = el('button', { class: 'big', type: 'submit', text: 'Start check-in' });
+          var form = el('form', { class: 'login' }, [el('p', { class: 'kicker', text: 'Summit Select' }), el('h1', { text: 'Practice Check-In' }),
+            el('p', { class: 'lede', style: 'margin-top:10px', text: 'Coach: sign in once. Then hand it to the players.' }), input, go, err]);
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var c = input.value.trim(); if (!c) return;
+            go.disabled = true; err.textContent = '';
+            CODE = c;
+            load().then(function () { try { sessionStorage.setItem('pp-coach', c); } catch (x) {} names(); })
+              .catch(function (x) { CODE = ''; go.disabled = false; err.textContent = x.message === 'wrong_code' ? 'Wrong code.' : x.message === 'locked' ? 'Too many tries. Wait 15 minutes.' : 'Could not connect. Try again.'; });
+          });
+          app.appendChild(form);
+          setTimeout(function () { input.focus(); }, 50);
+        }
+        function load() { return call({ action: 'ss_kiosk_load' }).then(function (j) { data = j; }); }
+
+        // ---- Names ----
+        function names() {
+          clear();
+          var roster = data.roster.slice().sort(function (a, b) { return (Number(a.jersey) || 999) - (Number(b.jersey) || 999) || a.name.localeCompare(b.name); });
+          app.appendChild(el('header', {}, [el('div', {}, [el('p', { class: 'kicker', text: 'Summit Select · ' + dayName(data.today) }), el('h1', { text: 'Log your workouts' })]),
+            el('button', { class: 'ghost', type: 'button', text: 'Refresh', on: { click: function () { load().then(names).catch(function () {}); } } })]));
+          app.appendChild(el('p', { class: 'lede', text: 'Tap your name.' }));
+          app.appendChild(el('div', { class: 'names' }, roster.map(function (p) {
+            var wk = weekCount(p.id);
+            return el('button', { class: 'name', type: 'button', on: { click: function () { player(p); } } }, [
+              el('span', { class: 'jn', text: p.jersey ? '#' + p.jersey : '' }),
+              el('span', { class: 'nm', text: first(p.name) }),
+              el('span', { class: 'wk' }, wk ? [el('b', { text: String(wk) }), wk === 1 ? ' workout this week' : ' workouts this week'] : ['No workouts yet this week'])
+            ]);
+          })));
+        }
+
+        // ---- One player: pick the day and the sessions done ----
+        function player(p) {
+          clear();
+          var done = doneSet(p.id);
+          var pick = {}; // block key -> { n, level, score }
+          var date = data.today;
+          bump = function () { clearTimeout(idle); idle = setTimeout(names, IDLE_MS); };
+          bump();
+          function nextOpen(key, from, dir) {
+            for (var n = from; n >= 1 && n <= SESSIONS; n += dir) if (!done[key + '|' + n]) return n;
+            return null;
+          }
+          var submit = el('button', { class: 'big', type: 'button' });
+          function refreshSubmit() {
+            var k = Object.keys(pick).length;
+            submit.disabled = !k;
+            submit.textContent = k ? 'Log ' + k + (k === 1 ? ' workout' : ' workouts') : 'Pick a workout';
+          }
+
+          app.appendChild(el('header', {}, [el('div', { class: 'who' }, [p.jersey ? el('span', { class: 'jn', text: '#' + p.jersey }) : null, el('h1', { text: first(p.name) })])]));
+          app.appendChild(el('h2', { text: 'When did you do it?' }));
+          var chips = el('div', { class: 'chips' });
+          for (var i = 0; i < 7; i++) (function (d) {
+            var day = shift(data.today, -d);
+            var c = el('button', { class: 'chip' + (d === 0 ? ' on' : ''), type: 'button', text: d === 0 ? 'Today' : d === 1 ? 'Yesterday' : dayName(day).split(',')[0] });
+            c.addEventListener('click', function () { date = day; chips.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); }); c.classList.add('on'); });
+            chips.appendChild(c);
+          })(i);
+          app.appendChild(chips);
+
+          app.appendChild(el('h2', { text: 'What did you finish?' }));
+          var grid = el('div', { class: 'blocks' });
+          BLOCKS.forEach(function (b) {
+            var count = 0; for (var n = 1; n <= SESSIONS; n++) if (done[b.key + '|' + n]) count++;
+            var next = nextOpen(b.key, 1, 1);
+            var card = el('div', { class: 'blk' + (next ? '' : ' full') });
+            var sub = el('div', { class: 'blk-s', text: next ? count + ' of ' + SESSIONS + ' done · next is Session ' + next : 'All ' + SESSIONS + ' sessions done' });
+            var top = el('button', { class: 'blk-top', type: 'button', 'aria-pressed': 'false' }, [el('span', { class: 'tick', text: '✓' }),
+              el('div', { style: 'flex:1;min-width:0' }, [el('div', { class: 'blk-t', text: b.title }), sub, el('div', { class: 'bar' }, [el('i', { style: 'width:' + (count * 10) + '%' })])])]);
+            var more = el('div', { class: 'blk-more', hidden: true });
+            card.appendChild(top); card.appendChild(more);
+            if (!next) top.disabled = true;
+            function drawMore() {
+              more.innerHTML = '';
+              var s = pick[b.key];
+              var label = el('b', { text: 'Session ' + s.n });
+              more.appendChild(el('div', { class: 'row' }, [el('span', { text: 'Which session?' }), el('div', { class: 'step' }, [
+                el('button', { type: 'button', 'aria-label': 'Earlier session', text: '−', on: { click: function () { var n = nextOpen(b.key, s.n - 1, -1); if (n) { s.n = n; drawMore(); } } } }),
+                label,
+                el('button', { type: 'button', 'aria-label': 'Later session', text: '+', on: { click: function () { var n = nextOpen(b.key, s.n + 1, 1); if (n) { s.n = n; drawMore(); } } } })])]));
+              if (b.levels) {
+                more.appendChild(el('div', { class: 'row' }, [el('span', { text: 'Level' }), el('div', { class: 'seg' }, [1, 2].map(function (lv) {
+                  return el('button', { type: 'button', class: s.level === lv ? 'on' : '', text: lv === 1 ? '1 ball' : '2 ball', on: { click: function () { s.level = lv; drawMore(); } } });
+                }))]));
+              }
+              if (b.test) {
+                more.appendChild(el('span', { class: 'note', text: 'Pull-up test: makes out of 10 (skip if you didn\'t test)' }));
+                more.appendChild(el('div', { class: 'score' }, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (v) {
+                  return el('button', { type: 'button', class: s.score === v ? 'on' : '', text: String(v), on: { click: function () { s.score = s.score === v ? null : v; drawMore(); } } });
+                })));
+              }
+            }
+            top.addEventListener('click', function () {
+              if (pick[b.key]) { delete pick[b.key]; card.classList.remove('on'); more.hidden = true; top.setAttribute('aria-pressed', 'false'); }
+              else { pick[b.key] = { n: next, level: 2, score: null }; card.classList.add('on'); more.hidden = false; top.setAttribute('aria-pressed', 'true'); drawMore(); }
+              refreshSubmit();
+            });
+            grid.appendChild(card);
+          });
+          app.appendChild(grid);
+          var err = el('p', { class: 'err' });
+          app.appendChild(err);
+
+          refreshSubmit();
+          submit.addEventListener('click', function () {
+            var items = Object.keys(pick).map(function (k) { var s = pick[k]; return { block: k, session_no: s.n, level: s.level, test_score: s.score }; });
+            if (!items.length) return;
+            submit.disabled = true; submit.textContent = 'Saving…'; err.textContent = '';
+            call({ action: 'ss_kiosk_log', registration_id: p.id, date: date, items: items })
+              .then(function (j) {
+                items.forEach(function (it) { data.sessions.push({ registration_id: p.id, block_key: it.block, session_no: it.session_no, level: it.level, completed_on: date }); });
+                thanks(p, j);
+              })
+              .catch(function (x) { err.textContent = x.message === 'wrong_code' ? 'Coach needs to sign in again.' : 'Could not save. Check the connection and try again.'; refreshSubmit(); if (x.message === 'wrong_code') setTimeout(function () { login(); }, 1500); });
+          });
+          app.appendChild(el('div', { class: 'dock' }, [el('div', { class: 'in' }, [el('button', { class: 'ghost', type: 'button', text: 'Back', on: { click: names } }), submit])]));
+        }
+
+        // ---- Confirmation, then back to names ----
+        function thanks(p, j) {
+          clear();
+          var line = j.logged ? j.logged + (j.logged === 1 ? ' workout logged' : ' workouts logged') : 'Already logged';
+          if (j.already && j.logged) line += ' (' + j.already + ' already on your page)';
+          app.appendChild(el('div', { class: 'done' }, [el('div', { class: 'chk', text: '✓' }), el('h1', { text: 'Nice work, ' + first(p.name) + '!' }),
+            el('p', { text: line }), el('span', { class: 'tot', text: j.total + ' Interphase sessions this season' }),
+            el('button', { class: 'big', type: 'button', style: 'max-width:360px;margin:28px auto 0', text: 'Next player', on: { click: names } })]));
+          idle = setTimeout(names, 6000);
+        }
+
+        try { var saved = sessionStorage.getItem('pp-coach'); if (saved) { CODE = saved; load().then(names).catch(function () { CODE = ''; login(); }); return; } } catch (e) {}
+        login();
+      })();
+    </script>
+  </body>
+</html>

@@ -92,15 +92,18 @@ Deno.serve(async (req) => {
       if (err) throw err;
       const ids = (r1.data ?? []).map((r) => r.registration_id);
       const keys = (r3.data ?? []).map((g) => g.key);
-      const [{ data: acc, error: e7 }, { data: res, error: e8 }] = await Promise.all([
+      const [{ data: acc, error: e7 }, { data: res, error: e8 }, { data: sess, error: e9 }] = await Promise.all([
         db.from("interphase_access").select("registration_id, code, active").in("registration_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
         db.from("game_results").select("registration_id, game, stats, value_points, badges, film_url").in("game", keys.length ? keys : ["-"]),
+        db.from("interphase_sessions").select("registration_id, block_key, session_no, level, completed_on, test_score")
+          .in("registration_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]).not("completed_on", "is", null)
+          .order("completed_on", { ascending: true }),
       ]);
-      if (e7 || e8) throw e7 || e8;
+      if (e7 || e8 || e9) throw e7 || e8 || e9;
       const code: Record<string, string> = {};
       for (const a of acc ?? []) if (a.active && a.code) code[a.registration_id] = a.code;
       const roster = (r1.data ?? []).map((r) => ({ ...r, code: code[r.registration_id] ?? null }));
-      return json({ roster, schedule: r2.data ?? [], games: r3.data ?? [], notes: r4.data ?? [], attendance: r5.data ?? [], results: res ?? [], config: r6.data ?? null });
+      return json({ roster, schedule: r2.data ?? [], games: r3.data ?? [], notes: r4.data ?? [], attendance: r5.data ?? [], results: res ?? [], config: r6.data ?? null, sessions: sess ?? [], today: pacificDate(0) });
     }
 
     const ssPlayer = async (id: string) => {
@@ -118,6 +121,7 @@ Deno.serve(async (req) => {
         if (typeof body[k] === "string") patch[k] = clean(body[k], k === "status_note" ? 1000 : 200) || null;
       }
       if (typeof body.name === "string" && clean(body.name, 120)) patch.name = clean(body.name, 120);
+      if (typeof body.in_workouts === "boolean") patch.in_workouts = body.in_workouts;
       const { error } = await db.from("summit_roster").update(patch).eq("registration_id", id);
       if (error) throw error;
       return json({ ok: true });
@@ -244,16 +248,18 @@ Deno.serve(async (req) => {
     // Rows go to interphase_sessions, the same table each player's own Interphase link writes, so they show on
     // the player's page and the Interphase feed. A session already marked done is never changed from here.
     if (action === "ss_kiosk_load") {
-      const { data: roster, error } = await db.from("summit_roster").select("registration_id, name, jersey, status");
+      const { data: all, error } = await db.from("summit_roster").select("registration_id, name, jersey, status, in_workouts");
       if (error) throw error;
-      const ids = (roster ?? []).filter((r) => r.status !== "inactive").map((r) => r.registration_id);
+      // Inactive players stay off the kiosk unless the coach kept them on the workout list (in_workouts).
+      const roster = (all ?? []).filter((r) => r.status !== "inactive" || r.in_workouts);
+      const ids = roster.map((r) => r.registration_id);
       const { data: sess, error: e2 } = await db.from("interphase_sessions")
         .select("registration_id, block_key, session_no, level, completed_on")
         .in("registration_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]).not("completed_on", "is", null);
       if (e2) throw e2;
       return json({
         today: pacificDate(0),
-        roster: (roster ?? []).filter((r) => r.status !== "inactive").map((r) => ({ id: r.registration_id, name: r.name, jersey: r.jersey, status: r.status })),
+        roster: roster.map((r) => ({ id: r.registration_id, name: r.name, jersey: r.jersey, status: r.status })),
         sessions: sess ?? [],
       });
     }
@@ -296,6 +302,16 @@ Deno.serve(async (req) => {
       const { count } = await db.from("interphase_sessions").select("block_key", { count: "exact", head: true })
         .eq("registration_id", rid).not("completed_on", "is", null);
       return json({ ok: true, logged, already, total: count ?? 0 });
+    }
+
+    // Workouts tab: undo a session logged by mistake (it goes back to not done; the player's drill checks are kept).
+    if (action === "ss_session_undo") {
+      const rid = clean(body.registration_id, 60), block = clean(body.block, 40), n = Number(body.session_no);
+      if (!rid || !(await ssPlayer(rid)) || !KIOSK_BLOCKS.includes(block) || !Number.isInteger(n) || n < 1 || n > 10) return json({ error: "invalid" }, 400);
+      const { error } = await db.from("interphase_sessions").update({ completed_on: null, updated_at: new Date().toISOString() })
+        .eq("registration_id", rid).eq("block_key", block).eq("session_no", n);
+      if (error) throw error;
+      return json({ ok: true });
     }
 
     return json({ error: "unknown_action" }, 400);

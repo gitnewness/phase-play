@@ -20,7 +20,8 @@
       .bar span { color: #cfcfcf; font-size: 15px; }
       .bar button { border: 0; border-radius: 8px; background: var(--orange); color: #fff; padding: 12px 22px; font: 800 20px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
       .sheet { width: 8.5in; min-height: 11in; margin: 18px auto; padding: 0.4in; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.15); display: flex; flex-direction: column; }
-      @media (max-width: 8.8in) { .sheet { width: auto; min-height: 0; margin: 12px; padding: 16px; } }
+      /* Narrow screens (phones) show the real letter sheet shrunk to fit (script sets zoom), so the preview matches the printout. */
+      .sheets { overflow: hidden; }
 
       .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 4px solid var(--orange); padding-bottom: 8px; }
       .brand { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 13pt; color: var(--orange-deep); }
@@ -31,7 +32,7 @@
 
       .block { margin-top: 16px; break-inside: avoid; }
       h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; font-size: 27pt; line-height: .95; margin: 0; }
-      h2 small { font-size: 16pt; color: var(--orange-deep); margin-left: 8px; }
+      h2 small { font-size: 16pt; color: var(--orange-deep); margin-left: 8px; white-space: nowrap; }
       .focus { margin: 4px 0 0; font-size: 13.5pt; font-weight: 700; }
       .sets { margin: 2px 0 0; font-size: 12.5pt; color: var(--soft); }
 
@@ -57,14 +58,14 @@
       @media print {
         body { background: #fff; }
         .bar { display: none; }
-        .sheet { width: auto; min-height: 10.2in; margin: 0; padding: 0; box-shadow: none; break-after: page; }
+        .sheet { width: auto; min-height: 10.2in; margin: 0 !important; padding: 0; box-shadow: none; break-after: page; zoom: 1 !important; }
         .sheet:last-child { break-after: auto; }
       }
     </style>
   </head>
   <body>
     <div class="bar"><div><b>Interphase workout sheets</b><br /><span>7 pages · letter size · one checkbox per drill for each of the 10 sessions</span></div><button type="button" onclick="window.print()">Print</button></div>
-    <div id="sheets"></div>
+    <div id="sheets" class="sheets"></div>
     <script>
       (function () {
         // Workout content: copied from interphase/index.html (PROGRAM). Keep the two in sync when drills change.
@@ -158,6 +159,13 @@
           sheet.appendChild(el('div', { class: 'foot' }, [el('span', {}, ['Check a box for each drill you finish. ', el('b', { text: 'Log the session at practice check-in.' })]), el('span', { text: 'Page ' + (i + 1) + ' of ' + PAGES.length })]));
           root.appendChild(sheet);
         });
+        // Fit the 8.5in sheets to a phone screen without reflowing them.
+        function fit() {
+          var z = Math.min(1, (document.documentElement.clientWidth - 16) / (8.5 * 96));
+          root.querySelectorAll('.sheet').forEach(function (s) { s.style.zoom = z < 1 ? String(z) : ''; s.style.margin = z < 1 ? '8px auto' : ''; });
+        }
+        fit();
+        window.addEventListener('resize', fit);
       })();
     </script>
   </body>

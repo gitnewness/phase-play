@@ -94,6 +94,15 @@
       .blk small { font-size: 13px; color: var(--ink-faint); font-weight: 600; }
       .bar { height: 6px; margin-top: 4px; border-radius: 3px; background: #e9e9e9; overflow: hidden; }
       .bar div { height: 100%; background: var(--orange); }
+      .weeks { display: flex; align-items: flex-end; gap: 6px; height: 92px; margin-top: 14px; }
+      .weeks div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 11px; color: var(--ink-faint); font-weight: 600; }
+      .weeks i { display: block; width: 100%; background: var(--orange); border-radius: 4px 4px 0 0; min-height: 2px; }
+      .weeks b { font-size: 13px; color: var(--ink); }
+      .wlog { list-style: none; padding: 0; margin: 8px 0 0; }
+      .wlog li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .wlog li b { display: block; font-size: 14px; }
+      .wlog li span { display: block; font-size: 15px; color: var(--ink-soft); }
+      .more { margin-top: 10px; background: none; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
       footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
       footer a { color: var(--ink); }
     </style>
@@ -277,13 +286,47 @@
           var s = d.sessions || [], by = {};
           s.forEach(function (x) { by[x.block_key] = (by[x.block_key] || 0) + 1; });
           var lastDone = s.length ? s[s.length - 1].completed_on : null;
-          return section('workouts', 'Workouts', 'Interphase · ' + s.length + ' sessions done' + (lastDone ? ' · last ' + dateOnly(lastDone).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''), [
+          var today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          function shift(day, n) { var t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+          function dl(day, o) { return new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, o || { weekday: 'short', month: 'short', day: 'numeric' })); }
+          function bn(k) { return (BLOCKS.filter(function (b) { return b[0] === k; })[0] || [k, k])[1]; }
+          var wk = s.filter(function (x) { return x.completed_on >= shift(today, -6); }).length;
+          var byDay = {}, days = [];
+          s.forEach(function (x) { if (!byDay[x.completed_on]) { byDay[x.completed_on] = []; days.push(x.completed_on); } byDay[x.completed_on].push(x); });
+          days.reverse();
+          var weeks = [];
+          for (var w = 7; w >= 0; w--) { (function (to) { var from = shift(to, -6); weeks.push({ from: from, n: s.filter(function (x) { return x.completed_on >= from && x.completed_on <= to; }).length }); })(shift(today, -7 * w)); }
+          var top = Math.max.apply(null, weeks.map(function (x) { return x.n; }).concat([1]));
+          var pull = s.filter(function (x) { return x.block_key === 'pullup' && x.test_score !== null && x.test_score !== undefined; }).map(function (x) { return x.test_score; });
+          var list = el('ul', { class: 'wlog' }), shown = 0;
+          function more() {
+            days.slice(shown, shown + 6).forEach(function (day) {
+              list.appendChild(el('li', {}, [el('b', { text: dl(day) + ' · ' + byDay[day].length + (byDay[day].length === 1 ? ' workout' : ' workouts') })].concat(byDay[day].map(function (x) {
+                return el('span', { text: bn(x.block_key) + ' · Session ' + x.session_no + (x.block_key === 'stationary' && x.level ? ' · ' + x.level + '\u2011ball' : '') + (x.block_key === 'pullup' && x.test_score !== null && x.test_score !== undefined ? ' · test ' + x.test_score + '/10' : '') });
+              }))));
+            });
+            shown += 6;
+            if (shown >= days.length && moreBtn.parentNode) moreBtn.parentNode.removeChild(moreBtn);
+          }
+          var moreBtn = el('button', { class: 'more', type: 'button', text: 'Show older workouts' });
+          moreBtn.addEventListener('click', more);
+          var kids = [
             el('a', { class: 'btn dark', href: link }, ['Open my Interphase workouts']),
+            el('div', { class: 'stats' }, [stat(String(wk), 'This week'), stat(String(s.length), 'Total'), stat(String(days.length), 'Days worked'), stat(pull.length ? Math.max.apply(null, pull) + '/10' : '–', 'Best pullup')]),
+            s.length ? el('div', { class: 'weeks', 'aria-label': 'Workouts per week, last 8 weeks' }, weeks.map(function (x, i) {
+              return el('div', {}, [el('b', { text: String(x.n) }), el('i', { style: 'height:' + Math.round(x.n / top * 56) + 'px' + (i === 7 ? '' : ';opacity:.5') }), el('span', { text: i === 7 ? 'Now' : dl(x.from, { month: 'numeric', day: 'numeric' }) })]);
+            })) : null,
             el('div', { class: 'blocks' }, BLOCKS.map(function (b) {
               var n = Math.min(by[b[0]] || 0, 10);
               return el('div', { class: 'blk' }, [el('span', { text: b[1] }), el('b', { text: String(n) }), el('small', { text: ' / 10' }), el('div', { class: 'bar' }, [el('div', { style: 'width:' + n * 10 + '%' })])]);
             }))
-          ]);
+          ];
+          if (days.length) {
+            kids.push(el('h3', { style: 'margin:18px 0 0;font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:20px', text: 'Workout log' }), list);
+            if (days.length > 6) kids.push(moreBtn);
+            more();
+          } else kids.push(el('p', { class: 'empty', text: 'Your completed workouts show here with the date, once you log them on your Interphase link or at practice check-in.' }));
+          return section('workouts', 'Workouts', 'Interphase · ' + s.length + ' sessions done' + (lastDone ? ' · last ' + dateOnly(lastDone).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''), kids);
         }
 
         function tabs(list) { return el('nav', { class: 'tabs', 'aria-label': 'Sections' }, list.map(function (t) { return el('a', { href: '#' + t[0], 'data-sec': t[0], text: t[1] }); })); }
